@@ -61,7 +61,8 @@ button:disabled{cursor:default}
 .fig{position:absolute;left:var(--fx,57%);bottom:var(--fy,8%);height:var(--fh,74%);
   transform:translateX(-50%) scale(var(--fs,1));transform-origin:50% 100%;
   opacity:0;transition:opacity 1.4s ease,
-    transform 1.6s cubic-bezier(.3,.72,.24,1), bottom 1.6s cubic-bezier(.3,.72,.24,1);
+    transform 1.6s cubic-bezier(.3,.72,.24,1), bottom 1.6s cubic-bezier(.3,.72,.24,1),
+    left 1.6s cubic-bezier(.3,.72,.24,1), clip-path 1.6s cubic-bezier(.3,.72,.24,1);
   pointer-events:none;z-index:2;will-change:transform}
 .fig img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
 .fig::after{content:"";position:absolute;left:50%;bottom:-4px;width:66%;height:16px;transform:translateX(-50%);
@@ -538,6 +539,7 @@ var IMG = {
   s5:'assets/s5.jpg',
   s6:'assets/s6.jpg',
   girl:'assets/girl.png',
+  mei:'assets/mei.png',
   face:'assets/face.jpg'
 };
 
@@ -572,19 +574,21 @@ var SCENES = [
   ]
 },
 {
-  no:'第二折', name:'藏娇', bg:IMG.s2, fig:null,
+  no:'第二折', name:'藏娇', bg:IMG.s2,
+  fig:{src:IMG.mei, x:72, h:21, behind:{x:79.5, y1:22, y2:8},
+    steps:[{x:73.5,y:26.5,s:0.96},{x:74.4,y:25.5,s:1.0},{x:78.3,y:22.5,s:1.15},{x:83.5,y:15.5,s:1.7},{x:82,y:8,s:2.2}]},
   fx:{fog:.34, dust:12, glow:{x:52,y:56,r:42,c:'255,178,110',a:.5}},
   enter:[
     {w:'旁白', s:'你还是把她带回了府。西厢原是你读书的地方，如今多了一盏灯、一架妆奁，和一股说不上来的味道——像新糊的窗纸，又像雨后的坟土。'},
     {w:'陈氏', s:'「这女子来历不明。府里人多口杂，不如先送她去城外尼庵。」你应了声「明日便办」。明日复明日。'},
     {w:'旁白', s:'第七夜。她在灯下描眉，一笔，一笔，极慢。你站在门边看了很久，忽然觉得——她描的不是自己的眉。'},
-    {w:'旁白', s:'灯花爆了一下。她没抬头，只说：「郎君站了半个时辰了，进来坐罢。」'},
-    {w:'旁白', s:'你没有进去。你在门边，把这一屋子的东西，从头看到尾。'}
+    {w:'旁白', s:'灯花爆了一下。屏后那人立起身，绕过屏风，施施然走到灯下：「郎君站了半个时辰了，进来坐罢。」'},
+    {w:'旁白', s:'你没有进去。你只是盯着那扇屏风——上面那个人影还在，垂着头，一动不动。走出来的，是谁？'}
   ],
   hot:[
     {x:94.5,y:27,name:'铜镜',m:3,clue:'镜中淡影',d:'铜镜里映着窗、映着灯、映着屏风后的人。只是那人影的边缘，比窗棂淡了一分——像墨还没有干透。'},
     {x:54,y:39,name:'屏风上的画',m:3,clue:'多出来的人',d:'屏风上画的是远山。你看了七日，今夜才发现：山脚下多了一个小小的人影，穿着白衣。'},
-    {x:79,y:28,name:'屏后的影子',m:3,clue:'无发的影',d:'灯在她身后。屏风上映出的影子，没有发髻。'},
+    {x:79,y:28,name:'屏上的人影',m:3,clue:'不动的影',d:'她已经站到灯下了，屏风上那个影子却还垂着头站在那里。灯焰跳了两跳，影子一动不动——连呼吸的起伏都没有。'},
     {x:52,y:56,name:'烛与香炉',m:2,clue:'不摇的烛',d:'烛火直直地烧，不摇。可窗纸在动。香炉里的灰也是直的，一根没倒。'}
   ],
   choices:[
@@ -855,14 +859,31 @@ function setBg(url, animate){
   show.classList.add('on'); hide.classList.remove('on');
   bgTop = !bgTop;
 }
+function figClip(cfg, cx, s, fy){
+  var oc = cfg.behind;
+  if(!oc) return '';
+  var h = (cfg.h == null ? 74 : cfg.h) * s;      /* 高度 % */
+  var w = h * 0.7143;                             /* 立绘 1000x1400 */
+  var d = (fy - oc.y2) / (oc.y1 - oc.y2);         /* 1=还在屏风那层，0=已到台前 */
+  d = Math.max(0, Math.min(1, d));
+  if(d <= 0) return 'none';
+  var p = (oc.x - (cx - w / 2)) / w * 100;
+  if(p >= 100) return 'inset(0 0 0 100%)';
+  if(p <= 0) return 'none';
+  return 'inset(0 0 0 ' + (p * d).toFixed(2) + '%)';
+}
 function setFig(cfg){
   var f = $('#fig'), im = $('#figimg');
-  if(!cfg || !cfg.src){ f.classList.remove('on'); return; }
-  f.style.setProperty('--fx', (cfg.x == null ? 57 : cfg.x) + '%');
+  if(!cfg || !cfg.src){
+    f.classList.remove('on'); f.style.clipPath = ''; return;
+  }
   f.style.setProperty('--fh', (cfg.h == null ? 74 : cfg.h) + '%');
   var st = (cfg.steps && cfg.steps[0]) || { s:1, y:8 };
+  var cx = (st.x == null ? (cfg.x == null ? 57 : cfg.x) : st.x);
+  f.style.setProperty('--fx', cx + '%');
   f.style.setProperty('--fs', st.s);
   f.style.setProperty('--fy', st.y + '%');
+  f.style.clipPath = figClip(cfg, cx, st.s, st.y);
   if(im.getAttribute('src') !== cfg.src) im.src = cfg.src;
   setTimeout(function(){ f.classList.add('on'); }, 60);
 }
@@ -871,8 +892,11 @@ function figStep(i){
   if(!cfg || !cfg.steps) return;
   var st = cfg.steps[Math.min(i, cfg.steps.length - 1)];
   var f = $('#fig');
+  var cx = (st.x == null ? (cfg.x == null ? 57 : cfg.x) : st.x);
+  if(st.x != null) f.style.setProperty('--fx', cx + '%');
   f.style.setProperty('--fs', st.s);
   f.style.setProperty('--fy', st.y + '%');
+  f.style.clipPath = figClip(cfg, cx, st.s, st.y);
 }
 
 /* ================= 氛围 ================= */
