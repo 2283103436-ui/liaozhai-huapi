@@ -547,6 +547,8 @@ var IMG = {
   s4c:'assets/s4c.jpg',
   n1:'assets/n1.jpg',
   n2:'assets/n2.jpg',
+  n2b:'assets/n2b.jpg',
+  nq:'assets/nq.png',
   face:'assets/face.jpg'
 };
 
@@ -769,7 +771,7 @@ var STORY_REG = {
   },
   niexiaoqian:{
     id:'niexiaoqian', title:'聶 小 倩', vol:'聊斋夜行 · 鬼卷',
-    sub:'你是书生宁采臣。兰若寺一夜，只看不应。',
+    sub:'还是你。画皮之后，赴考路上的一夜——只看，不应。',
     scenes:SCENES2, endings:ENDINGS2, order:END_ORDER2,
     unlockKey:'lz_nxq_v1',
     cover:IMG.n1
@@ -777,7 +779,7 @@ var STORY_REG = {
 };
 var VOLUMES = [
   { id:'huapi', name:'画皮', no:'一', note:'书生王生 · 五折', ready:true },
-  { id:'niexiaoqian', name:'聂小倩', no:'二', note:'兰若寺 · 残卷（二折）', ready:true },
+  { id:'niexiaoqian', name:'聂小倩', no:'二', note:'兰若寺 · 残卷（须在卷一走出活路）', ready:true },
   { id:'shibian', name:'尸变', no:'三', note:'客店 · 待续', ready:false },
   { id:'laoshan', name:'崂山道士', no:'四', note:'穿墙 · 待续', ready:false },
   { id:'yingning', name:'婴宁', no:'五', note:'狐女 · 待续', ready:false },
@@ -786,17 +788,21 @@ var VOLUMES = [
 /* ================= 卷二 · 聂小倩（残卷） ================= */
 var SCENES2 = [
 {
-  no:'卷二 · 一折', name:'兰若', bg:IMG.n1, fig:null,
+  no:'卷二 · 一折', name:'兰若', bg:IMG.n1,
+  fig:{src:IMG.nq, x:44, h:21,
+    steps:[{x:44,y:34,s:0.50},{x:44,y:34,s:0.50},{x:45.5,y:31,s:0.62},{x:47.5,y:25,s:0.90},{x:49.5,y:11,s:2.60},{x:51,y:7,s:3.20}]},
+  figbeats:{0:'out',1:'out',2:'show',5:'out'},
   fx:{fog:.55, dust:16, glow:{x:79,y:46,r:30,c:'255,196,120',a:.5}},
   enter:[
-    {w:'旁白', s:'你叫宁采臣，赴考路过金华。雨下到夜里才停，前不着村，只有城北这座兰若寺。'},
-    {w:'旁白', s:'寺里早没了僧人。看门的老仆提灯替你开了西廊一间屋，嘴里念叨：「夜里别出院子。」'},
-    {w:'旁白', s:'你放下书箱。月亮出来了，照着院心那口井。井台上湿着，井沿却干。'},
-    {w:'旁白', s:'北廊有一间的窗亮着。你进来的时候，那间是黑的。'},
-    {w:'旁白', s:'廊柱上有人用指甲刻了字，刻得很深：「此间有鬼，夜半勿应。」'}
+    {w:'旁白', s:'画皮的事了结之后，你离了家，赴金华应考。这一夜雨刚歇，前不着村，只有城北这座兰若寺。'},
+    {w:'旁白', s:'寺里早没了僧人。看门的老仆提灯替你开了西廊一间屋，嘴里念着：「夜里别出院子。」'},
+    {w:'旁白', s:'你放下书箱，一回头——院子里站着一个人。白衣，垂着手，站在老槐底下望你。'},
+    {w:'旁白', s:'她朝你走了几步。裙角扫过湿草，草没有动。'},
+    {w:'旁白', s:'再近些。看清了眉心一点朱砂，看清了她低垂的眼，也看清了她裙下没有鞋。'},
+    {w:'旁白', s:'你眨了一下眼。院子里只有井，没有人。北廊有一间的窗亮着——你进来时，那间是黑的。'}
   ],
   hot:[
-    {x:43,y:52,m:2,name:'老槐底下',clue:'树下那块干地',d:'月光正照着院子。树有影，井有影，廊柱有影。只有这棵老槐底下空出一块干地，像一直有个人站在那里，替谁挡着月亮。'},
+    {x:43,y:52,m:2,name:'老槐底下',clue:'树下那块干地',d:'月光正照着院子。树有影，井有影，廊柱有影。只有老槐底下干着一圈地：草伏着，是被人站久了压下去的，只是没有半个脚印。'},
     {x:55,y:72,m:3,name:'石井',clue:'井台的湿',d:'井台上湿着一片水，形状像刚有人坐过。可井沿的灰一点没动——坐下去的那个人，没有重量。'},
     {x:86,y:55,m:3,name:'北廊那间屋',clue:'不亮的灯',d:'窗上映着一个人影，梳着髻，背对窗坐着。灯就在她身前，可窗纸上一圈光都没有。'}
   ],
@@ -813,6 +819,8 @@ var SCENES2 = [
 },
 {
   no:'卷二 · 二折', name:'夜半', bg:IMG.n2, fig:null,
+  poseloop:{frames:[IMG.n2, IMG.n2b], every:2400, ms:1500},
+  beats:{2:{src:IMG.n2b, ms:900, hold:true},4:{src:IMG.n2, ms:700, hold:true}},
   fx:{fog:.3, dust:12, glow:{x:38,y:52,r:34,c:'255,186,110',a:.55}},
   enter:[
     {w:'旁白', s:'你闩了门，把灯拨暗，坐在床沿上。'},
@@ -1142,6 +1150,11 @@ function stepQueue(){
   hintEl.textContent = '单击继续';
   var sc = SCENES[S.si];
   if(sc && sc.fig){ figStep(S.figN || 0); S.figN = (S.figN || 0) + 1; }
+  if(sc && sc.figbeats && sc.figbeats[S.ln]){
+    var fbp = sc.figbeats[S.ln], fbe = $('#fig');
+    if(fbp === 'out') fbe.classList.remove('on');
+    else if(fbp === 'show') fbe.classList.add('on');
+  }
   if(sc && sc.beats && sc.beats[S.ln] != null){
     var bt = sc.beats[S.ln];
     if(bt.hold) stopPose();
