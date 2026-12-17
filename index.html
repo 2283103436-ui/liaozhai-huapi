@@ -496,6 +496,7 @@ button:disabled{cursor:default}
       <div class="eslines" id="esLines"></div>
       <div class="esstat" id="esStat"></div>
       <div class="esbtns">
+        <button class="inkbtn" id="btnNextVol" style="display:none">续 卷二 · 兰若寺</button>
         <button class="inkbtn" id="btnAgain">再行一夜</button>
         <button class="ghostbtn" id="btnBook2">结局册</button>
       </div>
@@ -544,6 +545,8 @@ var IMG = {
   s3c:'assets/s3c.jpg',
   s4b:'assets/s4b.jpg',
   s4c:'assets/s4c.jpg',
+  n1:'assets/n1.jpg',
+  n2:'assets/n2.jpg',
   face:'assets/face.jpg'
 };
 
@@ -583,7 +586,7 @@ var SCENES = [
 {
   no:'第二折', name:'藏娇', bg:IMG.s2,
   fig:{src:IMG.mei, x:72, h:21, behind:{x:79.5, y1:22, y2:8},
-    steps:[{x:73.5,y:26.5,s:0.96},{x:74.4,y:25.5,s:1.0},{x:78.3,y:22.5,s:1.15},{x:83.5,y:15.5,s:1.7},{x:82,y:8,s:2.2}]},
+    steps:[{x:71.5,y:27,s:0.98},{x:73.6,y:25.5,s:1.06},{x:76.4,y:23,s:1.2},{x:78.6,y:20.5,s:1.5},{x:80.2,y:16,s:1.9},{x:80.5,y:9,s:2.35}]},
   fx:{fog:.34, dust:12, glow:{x:52,y:56,r:42,c:'255,178,110',a:.5}},
   enter:[
     {w:'旁白', s:'你还是把她带回了府。西厢原是你读书的地方，如今多了一盏灯、一架妆奁，和一股说不上来的味道——像新糊的窗纸，又像雨后的坟土。'},
@@ -690,6 +693,7 @@ var SCENES = [
 var ENDINGS = {
   shadow:{
     name:'照影', rank:'上上签', img:IMG.s5,
+    next:'niexiaoqian', nextLabel:'续 卷二 · 兰若寺',
     hint:'据说，有人一次也没有看错，举起灯把它看穿了。',
     lines:[
       '你把灯举到脸前。灯火照过去，那东西退了半步——它怕的不是灯，是被看清。',
@@ -702,6 +706,7 @@ var ENDINGS = {
   },
   escape:{
     name:'不入画中', rank:'上签', img:IMG.s1,
+    next:'niexiaoqian', nextLabel:'续 卷二 · 兰若寺',
     hint:'据说，有人在雾里就把话说破了。',
     lines:[
       '你把话说破了。她脸上裂开一线，像旧墙上的缝。',
@@ -713,6 +718,7 @@ var ENDINGS = {
   },
   ash:{
     name:'画皮归烬', rank:'中签', img:IMG.s5,
+    next:'niexiaoqian', nextLabel:'续 卷二 · 兰若寺',
     hint:'据说，有人把那张皮掷进了火里。',
     lines:[
       '你抢过那张皮，回身掷进倾倒的烛火。',
@@ -760,16 +766,94 @@ var STORY_REG = {
     scenes:SCENES, endings:ENDINGS, order:END_ORDER,
     unlockKey:'lz_huapi_endings_v1',
     cover:IMG.s6
+  },
+  niexiaoqian:{
+    id:'niexiaoqian', title:'聶 小 倩', vol:'聊斋夜行 · 鬼卷',
+    sub:'你是书生宁采臣。兰若寺一夜，只看不应。',
+    scenes:SCENES2, endings:ENDINGS2, order:END_ORDER2,
+    unlockKey:'lz_nxq_v1',
+    cover:IMG.n1
   }
 };
 var VOLUMES = [
   { id:'huapi', name:'画皮', no:'一', note:'书生王生 · 五折', ready:true },
-  { id:'niexiaoqian', name:'聂小倩', no:'二', note:'兰若寺 · 待续', ready:false },
+  { id:'niexiaoqian', name:'聂小倩', no:'二', note:'兰若寺 · 残卷（二折）', ready:true },
   { id:'shibian', name:'尸变', no:'三', note:'客店 · 待续', ready:false },
   { id:'laoshan', name:'崂山道士', no:'四', note:'穿墙 · 待续', ready:false },
   { id:'yingning', name:'婴宁', no:'五', note:'狐女 · 待续', ready:false },
   { id:'cuzhi', name:'促织', no:'六', note:'促织 · 待续', ready:false }
 ];
+/* ================= 卷二 · 聂小倩（残卷） ================= */
+var SCENES2 = [
+{
+  no:'卷二 · 一折', name:'兰若', bg:IMG.n1, fig:null,
+  fx:{fog:.55, dust:16, glow:{x:79,y:46,r:30,c:'255,196,120',a:.5}},
+  enter:[
+    {w:'旁白', s:'你叫宁采臣，赴考路过金华。雨下到夜里才停，前不着村，只有城北这座兰若寺。'},
+    {w:'旁白', s:'寺里早没了僧人。看门的老仆提灯替你开了西廊一间屋，嘴里念叨：「夜里别出院子。」'},
+    {w:'旁白', s:'你放下书箱。月亮出来了，照着院心那口井。井台上湿着，井沿却干。'},
+    {w:'旁白', s:'北廊有一间的窗亮着。你进来的时候，那间是黑的。'},
+    {w:'旁白', s:'廊柱上有人用指甲刻了字，刻得很深：「此间有鬼，夜半勿应。」'}
+  ],
+  hot:[
+    {x:43,y:52,m:2,name:'老槐底下',clue:'树下那块干地',d:'月光正照着院子。树有影，井有影，廊柱有影。只有这棵老槐底下空出一块干地，像一直有个人站在那里，替谁挡着月亮。'},
+    {x:55,y:72,m:3,name:'石井',clue:'井台的湿',d:'井台上湿着一片水，形状像刚有人坐过。可井沿的灰一点没动——坐下去的那个人，没有重量。'},
+    {x:86,y:55,m:3,name:'北廊那间屋',clue:'不亮的灯',d:'窗上映着一个人影，梳着髻，背对窗坐着。灯就在她身前，可窗纸上一圈光都没有。'}
+  ],
+  choices:[
+    {t:'叩门问一声：「里面是哪位？」', sub:'先问，总不算失礼。', fail:{why:'你破了第二条规矩', text:'你抬手叩了两下，问了声「里面是哪位」。\n里面的影子没有动，也没有答。\n门开了一线——开的不是你敲的那扇，是你身后的门。\n你回头，廊下没有人，只有一盏灯，端端正正放在你脚边。\n第二日，老仆在井里捞起一具穿你衣裳的尸首，脸泡得发白，眉眼却笑得很舒展。'}},
+    {t:'绕到廊下，从窗缝里看一眼', sub:'只看，不出声。', m:1, next:1, follow:[
+      {w:'旁白', s:'你贴着廊柱挪过去，从窗缝里看。'},
+      {w:'旁白', s:'里头坐着一个女子，堕马髻，背对着窗，手里托着一把梳子，慢慢地梳。'},
+      {w:'旁白', s:'她梳了很久。梳齿上缠着几缕极长的白头发——不是她自己的。'},
+      {w:'旁白', s:'你退回自己屋里，把门闩插上。'}
+    ]},
+    {t:'去叫看门的老仆过来', sub:'人多壮胆。', fail:{why:'你破了第二条规矩', text:'你喊了两声「老人家」。\n声音在院子里绕了一圈，没有回音。\n廊下那盏灯忽然近了。\n有人在你耳边很客气地问：「郎君找我么？」\n那声音是从你身后、贴着后颈说的。'}}
+  ]
+},
+{
+  no:'卷二 · 二折', name:'夜半', bg:IMG.n2, fig:null,
+  fx:{fog:.3, dust:12, glow:{x:38,y:52,r:34,c:'255,186,110',a:.55}},
+  enter:[
+    {w:'旁白', s:'你闩了门，把灯拨暗，坐在床沿上。'},
+    {w:'旁白', s:'三更。院里的风停了，窗纸却一鼓一瘪，像有人在窗外很慢地喘气。'},
+    {w:'旁白', s:'有人在窗外叫你的名字。一声，两声，叫得很熟，像已经叫了很多年。'},
+    {w:'旁白', s:'墙上那只剑匣动了一下。你没有碰它。'},
+    {w:'旁白', s:'该出声，还是不该——这一回得你自己定。'}
+  ],
+  hot:[
+    {x:11,y:57,m:3,name:'门闩',clue:'自己松过的闩',d:'横闩插得好好儿的。可闩槽里积着一层新刮下的木屑——像有人从外头，一遍一遍地推过它。'},
+    {x:72,y:52,m:3,name:'窗纸',clue:'纸上的指印',d:'窗纸上有一个指印，湿的，从里往外按。可你一直坐在床沿上，没有走近过窗。'},
+    {x:91,y:45,m:2,name:'剑匣',clue:'无鞘的剑',d:'墙上挂着一只剑匣，匣口敞着，里头的剑是拔出来的。剑身上刻着两个字：「燕生」。'},
+    {x:50,y:42,m:2,name:'床帐',clue:'帐内的手印',d:'帐子内侧有五个小指印，很小，像孩子的手，从里头按出来的。这间屋，昨夜没有人住。'}
+  ],
+  choices:[
+    {t:'应一声：「谁？」', sub:'总得有人答话。', fail:{why:'你破了第四条规矩', text:'你应了一声。\n窗外的叫声停了。停得很干净，连风都停了。\n过了一会儿，窗纸上鼓起一个轮廓，慢慢贴上来——是一张脸，从外头压着纸。\n「应了就好。」那声音说。\n天亮时，老仆在你屋里找到你。你坐得端端正正，眼睛睁着，嘴还张着，像还在答话。'}},
+    {t:'不应声，只从窗纸的破处看出去', sub:'只可看，不可应。', m:1, end:'lansi', follow:[
+      {w:'旁白', s:'你不作声。你把眼睛凑到窗纸的破口上。'},
+      {w:'旁白', s:'窗外站着一个女子，很白，衣裳是红的。她仰着头，在等一个回答。'},
+      {w:'旁白', s:'等不到，她就笑了笑，转身走了。走的时候，脚没有落在泥上。'},
+      {w:'旁白', s:'鸡叫了。你推门出去，廊下空着。井台上放着一只绣鞋，鞋尖冲着你的屋门。'}
+    ]},
+    {t:'抽开门闩，开门看她', sub:'看一眼，就一眼。', fail:{why:'你破了第二条规矩', text:'你抽了闩。\n门自己开了。门外没有人，只有一盏灯放在门槛上，灯芯很短。\n你低头看灯的工夫，有人从你背后走进屋里，衣角擦过你的手背。\n「门是你开的。」她在你身后说，「那就别怪我了。」'}}
+  ]
+}
+];
+var ENDINGS2 = {
+  lansi:{ rank:'残 卷', name:'兰若寺 · 未完', img:IMG.n1, hint:'卷二还未写完。',
+    lines:[
+      '你没有应。那声音叫到第三遍，就断了。',
+      '天亮时，老仆提着一桶水从井边回来，见你还站着，愣了一下，说了句：「又一个没应的。」',
+      '你在兰若寺住了七日。第七日夜里，北廊那间屋的灯灭了，再没亮过。',
+      '卷二 未完。兰若寺的钟，三更才响；敲钟的人，还没有来。'
+    ] }
+};
+var END_ORDER2 = ['lansi'];
+/* 卷二在注册表里先登记，剧本后定义，这里补上引用 */
+STORY_REG.niexiaoqian.scenes = SCENES2;
+STORY_REG.niexiaoqian.endings = ENDINGS2;
+STORY_REG.niexiaoqian.order = END_ORDER2;
+
 var CUR = STORY_REG.huapi;
 function loadStory(id){
   var s = STORY_REG[id];
@@ -1092,7 +1176,7 @@ function enterScene(i){
   setFig(sc.fig);
   applyFx(sc);
   S.figN = 0; S.ln = 0; stopPose();
-  setHudScene(sc.no, sc.name, chineseNum(i + 1) + ' / 五');
+  setHudScene(sc.no, sc.name, chineseNum(i + 1) + ' / ' + chineseNum(SCENES.length));
   updateHud();
 
   var cc = $('#chapcard');
@@ -1272,7 +1356,10 @@ function showEnding(key){
   $('#esRank').textContent = e.rank;
   $('#esName').textContent = e.name;
   $('#esLines').innerHTML = e.lines.map(function(p){ return '<p>' + p + '</p>'; }).join('');
-  $('#esStat').textContent = '明 ' + S.ming + '　·　疑点 ' + S.clues.length + '　·　误判 ' + S.err + '　·　结局 ' + (unlocked().length) + ' / 5';
+  $('#esStat').textContent = '明 ' + S.ming + '　·　疑点 ' + S.clues.length + '　·　误判 ' + S.err + '　·　结局 ' + (unlocked().length) + ' / ' + END_ORDER.length;
+  var nb = $('#btnNextVol');
+  if(e.next){ nb.style.display = ''; nb.textContent = e.nextLabel || '续 下一卷'; nb.dataset.next = e.next; }
+  else { nb.style.display = 'none'; nb.dataset.next = ''; }
   var es = $('#endscreen');
   es.classList.add('on');
   es.scrollTop = 0;
@@ -1338,7 +1425,7 @@ function showBook(){
     return '<div class="ecard lock"><div class="en">未 开</div><div class="er">—</div>' +
       '<div class="ed">' + (e.hint || '这一种下场，你还没有走到。') + '</div></div>';
   }).join('') + '</div>';
-  openModal('结局册', '已收 ' + un.length + ' / 5', html);
+  openModal('结局册', '已收 ' + un.length + ' / ' + END_ORDER.length, html);
 }
 
 function showVolumes(){
@@ -1413,6 +1500,14 @@ $('#mclose').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', function(ev){ if(ev.target === this) closeModal(); });
 $('#btnStart').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
+$('#btnNextVol').addEventListener('click', function(){
+  var id = this.dataset.next;
+  if(!id) return;
+  if(loadStory(id)){
+    S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
+    startGame();
+  }
+});
 
 /* 声音面板 */
 var ap = $('#audiopanel');
