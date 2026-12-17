@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>聊斋夜行 · 画皮</title>
-<link rel="icon" href="assets/s6.jpg">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap">
 <style>
 /* ============ 基础 ============ */
@@ -112,6 +111,8 @@ button:disabled{cursor:default}
   background:linear-gradient(90deg,#d9b978,#f4e2b6)}
 .meter.h .track i{background:linear-gradient(90deg,#8e2b23,#c9503f)}
 .meter .num{font-size:11px;color:rgba(240,225,200,.75);min-width:14px}
+.meter.e .num{color:rgba(226,160,143,.85)}
+.meter.e.warn .num{color:#ec6450;text-shadow:0 0 10px rgba(200,50,32,.7)}
 .ibtn{pointer-events:auto;font-size:12px;letter-spacing:.18em;color:#eaddc4;
   border:1px solid rgba(199,160,90,.4);padding:5px 10px;background:rgba(20,13,11,.55);
   transition:.2s ease;backdrop-filter:blur(2px)}
@@ -247,6 +248,45 @@ button:disabled{cursor:default}
 .esstat{margin-top:10px;font-size:11.5px;letter-spacing:.26em;color:rgba(199,160,90,.9)}
 .esbtns{display:flex;gap:12px;justify-content:center;margin-top:clamp(16px,2.6vh,26px);flex-wrap:wrap}
 
+/* ============ 误判 ============ */
+.failscreen{position:absolute;inset:0;z-index:82;display:flex;align-items:center;
+  opacity:0;pointer-events:none;transition:opacity .9s ease;overflow:hidden;background:#0a0706}
+.failscreen.on{opacity:1;pointer-events:auto}
+.fimg{position:absolute;right:0;top:0;bottom:0;width:56%;background-size:cover;background-position:center 40%;
+  filter:saturate(.9) contrast(1.03) brightness(.9);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%)}
+.fimg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(10,7,6,.5),rgba(10,7,6,0) 32%,rgba(10,7,6,.58)),
+  radial-gradient(72% 72% at 72% 44%,rgba(0,0,0,0),rgba(10,7,6,.5))}
+.fin{position:relative;z-index:3;width:min(520px,44vw);margin-left:clamp(26px,7vw,110px);animation:fadeUp .9s ease both}
+.fseal{display:inline-block;font-size:12.5px;letter-spacing:.52em;padding:6px 10px 6px 17px;color:#fbeed4;
+  background:#8f2b24;box-shadow:0 6px 22px rgba(120,20,15,.5),inset 0 1px 0 rgba(255,225,200,.25)}
+.frule{margin-top:20px;font-size:12px;letter-spacing:.3em;color:rgba(199,160,90,.95)}
+.ftext{margin-top:13px;font-size:clamp(13.5px,1.32vw,16.5px);line-height:2.08;color:rgba(242,231,207,.93)}
+.ftext p{margin:0 0 10px;letter-spacing:.04em;text-align:justify}
+.fnote{margin-top:16px;font-size:11.5px;letter-spacing:.2em;color:rgba(240,226,200,.4);line-height:1.9}
+.fbtns{display:flex;gap:12px;margin-top:clamp(18px,2.8vh,30px);flex-wrap:wrap}
+@media (max-aspect-ratio:1/1){
+  .failscreen{flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto}
+  .fimg{position:relative;right:auto;top:auto;bottom:auto;width:100%;height:38vh;flex:0 0 auto;
+    background-position:center 32%;opacity:1;
+    -webkit-mask-image:linear-gradient(180deg,#000 58%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 58%,rgba(0,0,0,0) 100%)}
+  .fin{width:auto;margin:0;padding:4px clamp(20px,6vw,34px) clamp(24px,5vh,42px);flex:0 0 auto}
+  .ftext{font-size:14px;line-height:2}
+  .fseal{font-size:12px}
+  .fnote{margin-top:12px}
+  .fbtns{margin-top:16px}
+}
+
+/* ============ 规矩 ============ */
+.rules{margin-top:2px}
+.rl{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed rgba(110,31,27,.22)}
+.rl .rn{flex:0 0 22px;height:22px;display:grid;place-items:center;font-size:11px;color:#f3e6cd;
+  background:rgba(110,31,27,.82);border-radius:50%;margin-top:2px}
+.rl p{margin:0;font-size:14.5px;line-height:1.9;color:#2f241c;letter-spacing:.04em}
+.rl.last p{color:var(--red);font-weight:600}
+.rnote{margin-top:16px;font-size:11.5px;line-height:1.9;color:rgba(59,46,37,.55);letter-spacing:.1em}
+
 /* ============ 弹层 ============ */
 .modal{position:absolute;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
   padding:20px;background:rgba(8,5,4,.82);backdrop-filter:blur(4px)}
@@ -293,11 +333,14 @@ button:disabled{cursor:default}
   .line{font-size:15.5px;line-height:1.95}
   .choices{grid-template-columns:1fr}
   .hudR .meter{display:none}
+  .hudL .no{display:none}
+  .hudL .nm{font-size:14px;letter-spacing:.2em}
+  .ibtn{font-size:11px;letter-spacing:.08em;padding:5px 7px}
+  .hudR{gap:5px}
   .fig{height:66%;bottom:10%}
   .ebook{grid-template-columns:1fr}
   .hot{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:12.5px}
-  .hud{padding:10px 12px}
-  .hudL .nm{letter-spacing:.24em}
+  .hud{padding:8px 10px;align-items:center}
 }
 @media (max-aspect-ratio:1/1){
   .stage{padding-top:46px}
@@ -332,8 +375,9 @@ button:disabled{cursor:default}
     </div>
     <div class="hudR">
       <div class="meter"><span>明</span><span class="track"><i id="barM"></i></span><span class="num" id="numM">0</span></div>
-      <div class="meter h"><span>惑</span><span class="track"><i id="barH"></i></span><span class="num" id="numH">0</span></div>
+      <div class="meter e" id="meterErr"><span>误判</span><span class="num" id="numE">0</span></div>
       <button class="ibtn" id="btnClues">疑点录<em id="clueNum">0</em></button>
+      <button class="ibtn" id="btnRules">规矩</button>
       <button class="ibtn" id="btnEnds">结局</button>
       <button class="ibtn" id="btnSound">音 · 开</button>
     </div>
@@ -372,13 +416,14 @@ button:disabled{cursor:default}
         <div class="cv-title">畫 皮</div>
         <div class="cv-seal"><span>聊</span><span>齋</span></div>
       </div>
-      <div class="cv-sub">你是书生王生。细察破绽，慎做抉择。</div>
+      <div class="cv-sub">你是书生王生。细察破绽，慎做抉择。<br>看错一处，便没有下一折。</div>
       <div class="cv-btns">
         <button class="inkbtn" id="btnStart">入 夜</button>
         <button class="ghostbtn" id="btnHow">玩法</button>
+        <button class="ghostbtn" id="btnRulesC">规矩</button>
         <button class="ghostbtn" id="btnBook">结局册</button>
       </div>
-      <div class="cv-foot">五折 · 五种下场</div>
+      <div class="cv-foot">五折 · 五条规矩 · 五种下场</div>
     </div>
   </div>
 
@@ -393,6 +438,21 @@ button:disabled{cursor:default}
       <div class="esbtns">
         <button class="inkbtn" id="btnAgain">再行一夜</button>
         <button class="ghostbtn" id="btnBook2">结局册</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 误判 ===== -->
+  <div class="failscreen" id="failscreen">
+    <div class="fimg" id="fimg"></div>
+    <div class="fin">
+      <div class="fseal">误 判</div>
+      <div class="frule" id="fRule"></div>
+      <div class="ftext" id="fText"></div>
+      <div class="fnote">退回此折，还可以再看一遍。<br>只是这一夜里，你已经错过一次了。</div>
+      <div class="fbtns">
+        <button class="inkbtn" id="btnRetry">退回此折</button>
+        <button class="ghostbtn" id="btnRestart">从头再来</button>
       </div>
     </div>
   </div>
@@ -418,7 +478,8 @@ var IMG = {
   s4:'assets/s4.jpg',
   s5:'assets/s5.jpg',
   s6:'assets/s6.jpg',
-  girl:'assets/girl.png'
+  girl:'assets/girl.png',
+  face:'assets/face.jpg'
 };
 
 /* ================= 剧情 ================= */
@@ -440,11 +501,8 @@ var SCENES = [
     {x:42,y:84,name:'雾里的脚印',m:2,clue:'半途的脚印',d:'雾里有一串脚印，只到路当中就断了。像是走到这里，脚就不必再落地。'}
   ],
   choices:[
-    {t:'「夜深露重，姑娘先随我回府罢。」', sub:'她跟在半步之外，鞋底很轻。', h:2, next:1, follow:[
-      {w:'梅氏', s:'「多谢郎君。」她低头福了一福，把包袱往怀里紧了紧。'},
-      {w:'旁白', s:'她跟在半步之外，鞋底轻得几乎没有声音。你回头，她正抬手替你拨开一枝斜出来的槐枝。'}
-    ]},
-    {t:'「雾里看不清人。姑娘且说说，城南哪一户盐商，姓什么？」', sub:'先问，再信。', m:1, h:1, next:1, follow:[
+    {t:'「夜深露重，姑娘先随我回府罢。」', sub:'她跟在半步之外，鞋底很轻。', fail:{why:'你破了第一条规矩', text:'你没问她的名字，也没问她从哪里来，就先应了「回府」。\n她跟在你半步之外，鞋底轻得像从没有落过地。\n雾里的话，应得太快，也算答应了。\n第二日清早，府里人在后院的井中找到了你。你还睁着眼，鬓边多了一朵将谢的白花。'}},
+    {t:'「雾里看不清人。姑娘且说说，城南哪一户盐商，姓什么？」', sub:'先问，再信。', m:1, next:1, follow:[
       {w:'梅氏', s:'「姓……周。」答得极快。她又低声补一句，「东街第三家，门前两棵槐。」'},
       {w:'旁白', s:'城南东街第三家是当铺。两棵槐，长在城隍庙前。'},
       {w:'旁白', s:'你把这笔记在心里，没有说破。她望着你，眼里什么都没有。'}
@@ -474,15 +532,8 @@ var SCENES = [
       {w:'旁白', s:'第二日，尼庵的师太说，庵里昨夜起了一场火，只烧了一间空屋。'},
       {w:'旁白', s:'她仍坐在西厢，替自己描眉。'}
     ]},
-    {t:'「今夜便去西厢，把话问明白。」', sub:'推门进去，问个清楚。', h:2, next:2, follow:[
-      {w:'旁白', s:'你推门进去。她从镜前转过身，脸上是新描的眉，眉梢还湿着。'},
-      {w:'梅氏', s:'「郎君要问什么？」她把一柄薄小刀搁回妆奁，「问我为何不怕？还是问我，为何不饿？」'},
-      {w:'旁白', s:'你退了出来。你想不起来自己是怎么退出来的。'}
-    ]},
-    {t:'「什么都不问。她既无害，何必自扰。」', sub:'眼不见，心不烦。', h:3, next:2, follow:[
-      {w:'旁白', s:'你回房睡了，睡得极沉。'},
-      {w:'旁白', s:'梦里有人坐在床边，替你掖被角。指甲很凉。'}
-    ]}
+    {t:'「今夜便去西厢，把话问明白。」', sub:'推门进去，问个清楚。', fail:{why:'你破了第二条规矩', text:'她背对着你。你推了门，也开了口。\n她转过来了——眉是新描的，脸是旧的。\n后来你一直记得那半张脸：眉只描了一半，就停在你说话的那一笔上。'}},
+    {t:'「什么都不问。她既无害，何必自扰。」', sub:'眼不见，心不烦。', fail:{why:'你选了「不必知道」', text:'你回房睡了，睡得极沉。\n梦里有人坐在床边替你掖被角，指甲很凉。\n天亮时你没起来。被子里凉得像水，你的手还搭在枕边——枕边有一小片新糊的窗纸，还是湿的。'}}
   ]
 },
 {
@@ -504,10 +555,7 @@ var SCENES = [
     {t:'「道长既知，可有解法？」', sub:'低头，求个法子。', m:2, flag:'talisman', next:3, follow:[
       {w:'道士', s:'「拿着。挂门上，夜里别开门。」他递过拂尘，又压低声音，「若非要自己看清，三更从窗纸破处往里看。看一眼就够，别多看。」'}
     ]},
-    {t:'「子不语怪力乱神。」放下三文钱，转身便走。', sub:'不信，也不必听。', h:3, next:3, follow:[
-      {w:'旁白', s:'走出十步，你听见身后那老道说：「不肯信的，向来死得最慢。」'},
-      {w:'旁白', s:'你回头，卦摊已经收了。'}
-    ]},
+    {t:'「子不语怪力乱神。」放下三文钱，转身便走。', sub:'不信，也不必听。', fail:{why:'你破了第三条规矩', text:'「不肯信的，向来死得最慢。」\n你走出十步回头看，卦摊收了，街口只剩一面幡——幡上那一笔倒着的，正对着你。\n当夜三更，你听见有人在耳边数：一、二、三……\n数到七，你就不记得自己姓什么了。'}},
     {t:'「若她真是邪物，我该如何验它？」', sub:'不求解法，只求看清。', m:3, next:3, follow:[
       {w:'道士', s:'「验什么？你早看见了，只是不肯认。」他把拂尘收回袖里，「真要验，就去看她的眉——画到第几笔，纸会起毛。」'}
     ]}
@@ -535,15 +583,8 @@ var SCENES = [
       {w:'旁白', s:'你退了三步。脚跟撞上廊下那只铜铃。'},
       {w:'旁白', s:'铃响了一声。屋里的笔，停了。'}
     ]},
-    {t:'「撞开门，抢那张皮。」', sub:'先夺了她的皮，看她怎么扮人。', m:2, h:2, flag:'grab', next:4, follow:[
-      {w:'旁白', s:'门被你撞开。她没有拦你，只把笔放下，很温柔地笑：「郎君要它，便拿去。」'},
-      {w:'旁白', s:'你抱着那张皮往外跑。它在你怀里软得像一件脱下来的衣裳，还带着体温。'}
-    ]},
-    {t:'「唤她的名字，问她到底是谁。」', sub:'当面问，当面看。', m:1, flag:'call', next:4, follow:[
-      {w:'旁白', s:'「梅娘。」你听见自己的声音在抖，「你到底是谁？」'},
-      {w:'旁白', s:'她转过身来。'},
-      {w:'旁白', s:'那张脸上什么也没有。眉、眼、唇，都是空白的一片，白得像新糊的窗纸。'}
-    ]}
+    {t:'「撞开门，抢那张皮。」', sub:'先夺了她的皮，看她怎么扮人。', fail:{why:'你破了第二条规矩', text:'门被你撞开。她没有拦你，只把笔放下，很温柔地笑：「郎君要它，便拿去。」\n你抱着那张皮往外跑，它软得像一件刚脱下的衣裳，还带着体温。\n跑到廊下你低头看了一眼——皮朝上的那张脸，是你的。'}},
+    {t:'「唤她的名字，问她到底是谁。」', sub:'当面问，当面看。', fail:{why:'你破了第四条规矩', text:'「梅娘。」你听见自己的声音在抖。\n她转过身来。那张脸上什么也没有：眉、眼、唇，都是空白的一片，白得像新糊的窗纸。\n你张了张嘴，想说第二句话——发现自己也说不出声了。'}}
   ]
 },
 {
@@ -558,7 +599,7 @@ var SCENES = [
   ],
   hot:[],
   choices:[
-    {t:'「举起灯，照它——把这出戏看穿。」', sub:'看清它，就等于要它的命。', req:{ming:30,huo:3}, reqText:'（明不足三十，或惑已过三——此刻你还看不清它）', end:'shadow'},
+    {t:'「举起灯，照它——把这出戏看穿。」', sub:'看清它，就等于要它的命。', req:{ming:30,noErr:true}, reqText:'（明不足三十，或这一夜你已经错过——此刻你还看不清它）', end:'shadow'},
     {t:'「夺过那张人皮，掷进烛火。」', sub:'烧了皮，看它还怎么扮人。', req:{ming:18,alt:'talisman'}, reqText:'（明不足十八，手里也没有符——你连那张皮在哪都摸不着）', end:'ash'},
     {t:'「扑上去，抱住那具没有皮的身子。」', sub:'它很凉。', end:'painted'},
     {t:'「闭眼，任它来。」', sub:'不敢看，也就不必看了。', end:'heart'}
@@ -569,7 +610,7 @@ var SCENES = [
 var ENDINGS = {
   shadow:{
     name:'照影', rank:'上上签', img:IMG.s5,
-    hint:'据说，有人举起灯，把它看穿了。',
+    hint:'据说，有人一次也没有看错，举起灯把它看穿了。',
     lines:[
       '你把灯举到脸前。灯火照过去，那东西退了半步——它怕的不是灯，是被看清。',
       '「你不是梅娘。」你听见自己一字一字地说，「你是画。画里的人，不该有影子。」',
@@ -628,7 +669,7 @@ var ENDINGS = {
 var END_ORDER = ['shadow','escape','ash','heart','painted'];
 
 /* ================= 状态 ================= */
-var S = { ming:0, huo:0, clues:[], flags:{}, si:-1, phase:'cover' };
+var S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
 var Q = [], afterQ = null, isTyping = false, typeTimer = null, pendingText = '', pendingDone = null;
 var hotsTotal = 0, hotsDone = 0, bgTop = false;
 
@@ -654,6 +695,7 @@ function tone(freq, dur, type, vol){
 function sfx(kind){
   if(kind === 'find'){ tone(880, .22, 'sine', .045); setTimeout(function(){ tone(1320, .3, 'sine', .03); }, 70); }
   else if(kind === 'pick'){ tone(196, .28, 'triangle', .05); }
+  else if(kind === 'fail'){ tone(104, 1.7, 'sine', .06); setTimeout(function(){ tone(78, 2.4, 'sine', .05); }, 200); }
   else if(kind === 'end'){ tone(147, 1.4, 'sine', .05); }
 }
 
@@ -691,10 +733,10 @@ function setFig(url){
 /* ================= HUD ================= */
 function updateHud(){
   $('#numM').textContent = S.ming;
-  $('#numH').textContent = S.huo;
+  $('#numE').textContent = S.err;
+  $('#meterErr').classList.toggle('warn', S.err > 0);
   $('#clueNum').textContent = S.clues.length;
   $('#barM').style.width = Math.min(100, S.ming / 45 * 100) + '%';
-  $('#barH').style.width = Math.min(100, S.huo / 12 * 100) + '%';
 }
 function setHudScene(no, name, pro){
   $('#hudNo').textContent = no;
@@ -767,6 +809,8 @@ function enterScene(i){
   var sc = SCENES[i];
   if(!sc) return;
   S.si = i; S.phase = 'chapter';
+  S.snap = { ming:S.ming, clues:S.clues.slice(), flags:JSON.parse(JSON.stringify(S.flags)) };
+  sc.choices.forEach(function(c){ c._used = false; });
   Q = []; afterQ = null; stopType();
   lineEl.textContent = '';
   hotsEl.innerHTML = ''; choicesEl.innerHTML = '';
@@ -861,7 +905,7 @@ function showChoices(sc){
   Q = []; afterQ = null; stopType();
   setWho('抉择');
   lineEl.textContent = '此时，你要——';
-  hintEl.textContent = (sc.hot && sc.hot.length) ? '明 ' + S.ming + ' · 惑 ' + S.huo : '';
+  hintEl.textContent = (sc.hot && sc.hot.length) ? '明 ' + S.ming + (S.err ? ' · 误判 ' + S.err : '') : '';
   skipBtn.classList.add('hidden');
   choicesEl.innerHTML = '';
   choicesEl.className = 'choices' + (sc.choices.length <= 2 ? ' one' : '');
@@ -881,18 +925,18 @@ function showChoices(sc){
 }
 function reqOk(req){
   if(!req) return true;
+  if(req.noErr && S.err > 0) return false;
   if(req.ming != null && S.ming < req.ming){
     if(!(req.alt && S.flags[req.alt])) return false;
   }
-  if(req.huo != null && S.huo > req.huo) return false;
   if(req.flag && !S.flags[req.flag]) return false;
   return true;
 }
 function pick(c){
   if(c._used) return;
   c._used = true;
+  if(c.fail){ showFail(c); return; }
   if(c.m) S.ming += c.m;
-  if(c.h) S.huo += c.h;
   if(c.flag) S.flags[c.flag] = true;
   updateHud();
   sfx('pick');
@@ -906,6 +950,31 @@ function pick(c){
   };
   if(c.follow && c.follow.length){ play(c.follow, go); }
   else { go(); }
+}
+
+/* ================= 误判 ================= */
+function showFail(c){
+  var f = c.fail || {};
+  S.phase = 'fail'; S.err++;
+  stopType(); sfx('fail');
+  hotsEl.innerHTML = ''; choicesEl.innerHTML = ''; skipBtn.classList.add('hidden');
+  $('#fRule').textContent = f.why || '你破了这一夜的规矩';
+  $('#fText').innerHTML = (f.text || '').split('\n').map(function(t){ return '<p>' + t + '</p>'; }).join('');
+  var fs = $('#failscreen');
+  fs.classList.add('on'); fs.scrollTop = 0;
+  updateHud();
+}
+function retryScene(){
+  var sn = S.snap;
+  if(sn){
+    S.ming = sn.ming;
+    S.clues = sn.clues.slice();
+    S.flags = JSON.parse(JSON.stringify(sn.flags));
+  }
+  $('#failscreen').classList.remove('on');
+  updateHud();
+  var i = S.si;
+  setTimeout(function(){ enterScene(i); }, 240);
 }
 
 /* ================= 结局 ================= */
@@ -929,7 +998,7 @@ function showEnding(key){
   $('#esRank').textContent = e.rank;
   $('#esName').textContent = e.name;
   $('#esLines').innerHTML = e.lines.map(function(p){ return '<p>' + p + '</p>'; }).join('');
-  $('#esStat').textContent = '明 ' + S.ming + '　·　惑 ' + S.huo + '　·　疑点 ' + S.clues.length + '　·　结局 ' + (unlocked().length) + ' / 5';
+  $('#esStat').textContent = '明 ' + S.ming + '　·　疑点 ' + S.clues.length + '　·　误判 ' + S.err + '　·　结局 ' + (unlocked().length) + ' / 5';
   var es = $('#endscreen');
   es.classList.add('on');
   es.scrollTop = 0;
@@ -937,13 +1006,39 @@ function showEnding(key){
 }
 
 /* ================= 弹层 ================= */
-function openModal(title, sub, html){
+var modalAck = null;
+function openModal(title, sub, html, ack, closeText){
   $('#mtitle').textContent = title;
   $('#msub').textContent = sub || '';
   $('#mbody').innerHTML = html;
+  $('#mclose').textContent = closeText || '合上';
+  modalAck = ack || null;
   $('#modal').classList.add('on');
 }
-function closeModal(){ $('#modal').classList.remove('on'); }
+function closeModal(){
+  $('#modal').classList.remove('on');
+  var a = modalAck; modalAck = null;
+  if(a) setTimeout(a, 130);
+}
+
+/* ================= 规矩 ================= */
+var RULES = [
+  ['一','夜路遇人，不可先应。问清了，再决定。'],
+  ['二','她背对你时，不可出声，不可入门。'],
+  ['三','道士递来的东西，要接。不信，就不必再听。'],
+  ['四','窗纸破了，只可看，不可应声。'],
+  ['五','看错一处，便没有下一折。']
+];
+function rulesHTML(){
+  return '<div class="rules">' + RULES.map(function(r, i){
+    return '<div class="rl' + (i === RULES.length - 1 ? ' last' : '') + '">' +
+      '<span class="rn">' + r[0] + '</span><p>' + r[1] + '</p></div>';
+  }).join('') + '</div>' +
+  '<div class="rnote">——城门口贴的一张旧纸，字是朱砂写的。入夜之前，先记下。</div>';
+}
+function showRules(ack){
+  openModal('夜 行 规', '入夜之前，先把这五条记下', rulesHTML(), ack || null, ack ? '记下了，入夜' : '合上');
+}
 
 function showClues(){
   if(!S.clues.length){
@@ -977,21 +1072,27 @@ function showHow(){
     '<div class="howto">' +
     '<p><b>一、察。</b>每一折画面里都有朱印 <span class="k">察</span>。点它，就能凑近看一处细节；看清一处，得一分明。</p>' +
     '<p><b>二、明。</b>「明」是你看见的东西。有些话，只有明够了才说得出口——不够，就只能顺着对方往下走。</p>' +
-    '<p><b>三、惑。</b>「惑」是你自己骗自己的次数。越是回避、越是顺着，惑越重；它不挡路，只是让你在最后关头看不清。</p>' +
-    '<p><b>四、择。</b>每一折末尾都要做一个决定。五折之后，你带着一身的明与惑，与它对面。</p>' +
+    '<p><b>三、规。</b>这一夜有五条规矩（顶栏 <span class="k">规矩</span> 随时可查）。<b>答错一处，就走不下去了</b>：不是扣分，是这一局到此为止。</p>' +
+    '<p><b>四、择。</b>每折末尾一择。错了可退回此折重看，但这一夜里会记下一次「误判」；<b>一次也没错过的人，才看得见最后那一种下场</b>。</p>' +
     '<p>五种下场。看得越清，路越窄，也越活。</p>' +
     '</div>');
 }
 
 /* ================= 重开 ================= */
+var rulesSeen = false;
 function startGame(){
-  S = { ming:0, huo:0, clues:[], flags:{}, si:-1, phase:'cover' };
+  S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
   SCENES.forEach(function(sc){ sc.choices.forEach(function(c){ c._used = false; }); });
   $('#endscreen').classList.remove('on');
+  $('#failscreen').classList.remove('on');
+  closeModal();
   $('#cover').classList.add('gone');
   $('#hud').classList.remove('hide');
   updateHud();
-  setTimeout(function(){ enterScene(0); }, 260);
+  setTimeout(function(){
+    if(!rulesSeen){ rulesSeen = true; showRules(function(){ enterScene(0); }); }
+    else enterScene(0);
+  }, 260);
 }
 
 /* ================= 交互绑定 ================= */
@@ -1013,6 +1114,10 @@ skipBtn.addEventListener('click', function(){
 });
 $('#btnClues').addEventListener('click', showClues);
 $('#btnEnds').addEventListener('click', showBook);
+$('#btnRules').addEventListener('click', function(){ showRules(null); });
+$('#btnRulesC').addEventListener('click', function(){ showRules(null); });
+$('#btnRetry').addEventListener('click', retryScene);
+$('#btnRestart').addEventListener('click', startGame);
 $('#btnBook').addEventListener('click', showBook);
 $('#btnBook2').addEventListener('click', showBook);
 $('#btnHow').addEventListener('click', showHow);
@@ -1028,6 +1133,7 @@ $('#btnSound').addEventListener('click', function(){
 
 /* ================= 启动 ================= */
 $('#cbg').style.backgroundImage = 'url("' + IMG.s6 + '")';
+$('#fimg').style.backgroundImage = 'url("' + IMG.face + '")';
 setBg(IMG.s6, false);
 $('#hud').classList.add('hide');
 fitCanvas();
