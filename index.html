@@ -540,10 +540,17 @@ var IMG = {
   s6:'assets/s6.jpg',
   girl:'assets/girl.png',
   mei:'assets/mei.png',
+  s3b:'assets/s3b.jpg',
+  s3c:'assets/s3c.jpg',
+  s4b:'assets/s4b.jpg',
+  s4c:'assets/s4c.jpg',
   face:'assets/face.jpg'
 };
 
 /* ================= 剧情 ================= */
+(function(){ var p = [IMG.girl, IMG.mei, IMG.s3b, IMG.s3c, IMG.s4b, IMG.s4c];
+  p.forEach(function(u){ var i = new Image(); i.src = u; }); })();
+
 var SCENES = [
 {
   no:'第一折', name:'夜行', bg:IMG.s1,
@@ -604,6 +611,8 @@ var SCENES = [
 },
 {
   no:'第三折', name:'街口', bg:IMG.s3, fig:null,
+  poseloop:{frames:[IMG.s3, IMG.s3b], every:1900, ms:700},
+  beats:{2:{src:IMG.s3c, ms:650, hold:true},4:{src:IMG.s3, ms:700, hold:true}},
   fx:{fog:.5, dust:20, glow:{x:74,y:78,r:34,c:'255,200,132',a:.42}},
   enter:[
     {w:'旁白', s:'次日午后，你上街买纸。日头还挂在檐上，街口却凉，凉得像井底。'},
@@ -630,6 +639,8 @@ var SCENES = [
 },
 {
   no:'第四折', name:'窥窗', bg:IMG.s4, fig:null,
+  poseloop:{frames:[IMG.s4, IMG.s4b], every:2100, ms:900},
+  beats:{6:{src:IMG.s4c, ms:420, hold:true}},
   fx:{fog:.34, dust:10, glow:{x:20,y:50,r:34,c:'150,225,172',a:.4}},
   enter:[
     {w:'旁白', s:'三更。你没睡着。'},
@@ -641,9 +652,9 @@ var SCENES = [
     {w:'旁白', s:'后退之前，你把最后一眼看尽了。'}
   ],
   hot:[
-    {x:44,y:66,name:'案上的人皮',m:3,clue:'一张人皮',d:'不是画。是一张完整的人皮：眉、眼、唇、颈，连耳后那颗小痣都在。皮的内里朝上，泛着薄薄一层光。'},
-    {x:68,y:28,name:'墙上的影',m:3,clue:'不随身的影',d:'墙上那道影子没有跟着她弯腰。它直直立着，脖子太长，肩膀太高，像有人把一张皮撑在竹竿上晾着。'},
-    {x:20,y:50,name:'绿烛',m:2,clue:'绿烛如鳞',d:'烛是绿的。蜡油滴在案上不流，凝成一小块一小块，像鳞。'},
+    {x:35,y:56,name:'案上的人皮',m:3,clue:'一张人皮',d:'不是画。是一张完整的人皮：眉、眼、唇、颈，连耳后那颗小痣都在。皮的内里朝上，泛着薄薄一层光。'},
+    {x:71,y:31,name:'墙上的影',m:3,clue:'不随身的影',d:'墙上那道影子没有跟着她弯腰。它直直立着，脖子太长，肩膀太高，像有人把一张皮撑在竹竿上晾着。'},
+    {x:21,y:45,name:'绿烛',m:2,clue:'绿烛如鳞',d:'烛是绿的。蜡油滴在案上不流，凝成一小块一小块，像鳞。'},
     {x:16,y:80,name:'窗棂的旧痕',m:3,clue:'揭走的符',d:'窗棂上有一圈方形的旧痕，颜色比别处浅——像贴过一张符，又被谁用指甲一层层刮走了。'}
   ],
   choices:[
@@ -848,8 +859,28 @@ window.addEventListener('resize', fitCanvas);
 if(window.ResizeObserver){ new ResizeObserver(fitCanvas).observe(view); }
 
 /* ================= 背景 ================= */
+function poseBg(url, ms){
+  var a = $('#bgA'), b = $('#bgB');
+  var show = bgTop ? a : b, hide = bgTop ? b : a;
+  show.style.transitionDuration = (ms || 800) + 'ms';
+  hide.style.transitionDuration = (ms || 800) + 'ms';
+  show.style.backgroundImage = 'url("' + url + '")';
+  show.classList.add('on'); hide.classList.remove('on');
+  bgTop = !bgTop;
+}
+function stopPose(){ if(S.poseT){ clearInterval(S.poseT); S.poseT = null; } }
+function startPose(sc){
+  stopPose();
+  if(!sc || !sc.poseloop) return;
+  var f = sc.poseloop.frames, i = 0;
+  S.poseT = setInterval(function(){
+    i = (i + 1) % f.length;
+    poseBg(f[i], sc.poseloop.ms);
+  }, sc.poseloop.every);
+}
 function setBg(url, animate){
   var a = $('#bgA'), b = $('#bgB');
+  a.style.transitionDuration = ''; b.style.transitionDuration = '';
   if(!animate){
     a.style.backgroundImage = 'url("' + url + '")'; a.classList.add('on'); b.classList.remove('on');
     return;
@@ -1027,6 +1058,12 @@ function stepQueue(){
   hintEl.textContent = '单击继续';
   var sc = SCENES[S.si];
   if(sc && sc.fig){ figStep(S.figN || 0); S.figN = (S.figN || 0) + 1; }
+  if(sc && sc.beats && sc.beats[S.ln] != null){
+    var bt = sc.beats[S.ln];
+    if(bt.hold) stopPose();
+    poseBg(bt.src, bt.ms || 600);
+  }
+  S.ln = (S.ln || 0) + 1;
 }
 function setWho(w){
   whoEl.textContent = w;
@@ -1054,7 +1091,7 @@ function enterScene(i){
   setBg(sc.bg, true);
   setFig(sc.fig);
   applyFx(sc);
-  S.figN = 0;
+  S.figN = 0; S.ln = 0; stopPose();
   setHudScene(sc.no, sc.name, chineseNum(i + 1) + ' / 五');
   updateHud();
 
@@ -1066,6 +1103,7 @@ function enterScene(i){
     cc.classList.remove('on');
     setTimeout(function(){
       S.phase = 'lines';
+      startPose(sc);
       var lines = sc.enter.slice();
       if(i === 4 && S.flags.talisman){
         lines.splice(3, 0, {w:'旁白', s:'临出门时，你把那张符揣进了怀里。此刻它烫得像一块炭。'});
@@ -1192,7 +1230,7 @@ function pick(c){
 function showFail(c){
   var f = c.fail || {};
   S.phase = 'fail'; S.err++;
-  stopType(); sfx('fail');
+  stopType(); stopPose(); sfx('fail');
   hotsEl.innerHTML = ''; choicesEl.innerHTML = ''; skipBtn.classList.add('hidden');
   $('#fRule').textContent = f.why || '你破了这一夜的规矩';
   $('#fText').innerHTML = (f.text || '').split('\n').map(function(t){ return '<p>' + t + '</p>'; }).join('');
