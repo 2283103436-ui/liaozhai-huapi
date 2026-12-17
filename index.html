@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聊斋夜行 · 画皮</title>
+<link rel="icon" href="assets/s6.jpg">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap">
+<style>
+/* ============ 基础 ============ */
+:root{
+  --ink:#211a16;
+  --ink2:#3b2e25;
+  --paper:#f2e7cd;
+  --paper2:#e4d3b0;
+  --red:#a3322a;
+  --red-deep:#6e1f1b;
+  --gold:#c7a05a;
+  --green:#3d4a3f;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b0807}
+body{
+  font-family:var(--serif);color:var(--ink);
+  user-select:none;-webkit-user-select:none;
+  font-synthesis:none;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:disabled{cursor:default}
+
+/* ============ 舞台 ============ */
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;background:
+  radial-gradient(120% 90% at 50% 0%,#1a1310 0%,#0b0807 70%)}
+
+.view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#120e0d;
+  box-shadow:0 0 0 1px rgba(199,160,90,.28),0 26px 60px rgba(0,0,0,.72),inset 0 0 90px rgba(0,0,0,.5);
+  transition:width .32s ease,height .32s ease}
+.bgl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;
+  transition:opacity 1s ease;transform:scale(1.001);animation:drift 34s ease-in-out infinite alternate}
+.bgl.on{opacity:1}
+@keyframes drift{from{transform:scale(1.001)}to{transform:scale(1.035)}}
+
+/* 角饰 */
+.cnr{position:absolute;width:26px;height:26px;border:1px solid rgba(199,160,90,.55);pointer-events:none;z-index:6}
+.cnr.tl{left:8px;top:8px;border-right:0;border-bottom:0}
+.cnr.tr{right:8px;top:8px;border-left:0;border-bottom:0}
+.cnr.bl{left:8px;bottom:8px;border-right:0;border-top:0}
+.cnr.br{right:8px;bottom:8px;border-left:0;border-top:0}
+
+/* 暗角与纸纹 */
+.veil{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:
+    radial-gradient(78% 68% at 50% 46%,rgba(0,0,0,0) 30%,rgba(10,6,5,.55) 100%),
+    linear-gradient(180deg,rgba(10,6,5,.42),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 66%,rgba(10,6,5,.5))}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.16;mix-blend-mode:overlay;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 2px),
+                   repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px)}
+
+/* 立绘 */
+.fig{position:absolute;left:57%;bottom:8%;height:74%;transform:translateX(-50%);
+  opacity:0;transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none;z-index:2}
+.fig img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
+.fig::after{content:"";position:absolute;left:50%;bottom:-4px;width:66%;height:16px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(20,10,6,.5),rgba(20,10,6,0) 78%);filter:blur(2px);pointer-events:none}
+.fig.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.fig:not(.on){transform:translateX(-50%) translateY(10px)}
+
+/* ============ 热点 ============ */
+.hots{position:absolute;inset:0;z-index:8;pointer-events:none}
+.hot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  pointer-events:auto;display:grid;place-items:center;
+  color:#ffeed6;font-size:14px;letter-spacing:.06em;
+  border:1px solid rgba(226,96,80,.95);
+  background:radial-gradient(circle at 40% 34%,rgba(178,54,44,.95),rgba(96,22,18,.9));
+  box-shadow:0 0 0 1px rgba(255,220,190,.25),0 4px 18px rgba(120,20,15,.55),inset 0 0 12px rgba(0,0,0,.35);
+  animation:hotPulse 2.6s ease-in-out infinite;
+  transition:transform .18s ease,opacity .35s ease;
+  opacity:0;pointer-events:none
+}
+.hot.show{opacity:1;pointer-events:auto}
+.hot b{font-weight:400;line-height:1}
+.hot:hover{transform:scale(1.12)}
+.hot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(226,96,80,.5);
+  animation:hotRing 2.6s ease-out infinite}
+@keyframes hotPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,220,190,.22),0 4px 18px rgba(120,20,15,.5),inset 0 0 12px rgba(0,0,0,.35)}
+  50%{box-shadow:0 0 0 1px rgba(255,220,190,.4),0 4px 26px rgba(190,40,30,.75),inset 0 0 12px rgba(0,0,0,.35)}}
+@keyframes hotRing{0%{transform:scale(.82);opacity:.9}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+.hot.done{background:rgba(24,18,15,.56);border-color:rgba(199,160,90,.5);animation:none;opacity:.72}
+.hot.done::after{display:none}
+.hot.done b{color:#e6d3ab;opacity:.75;font-size:12px}
+.hot .tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) translateY(4px);
+  white-space:nowrap;font-size:12.5px;letter-spacing:.16em;color:#f6e8ce;
+  padding:4px 10px;background:rgba(18,12,10,.86);border:1px solid rgba(199,160,90,.45);
+  opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.hot:hover .tip{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ HUD ============ */
+.hud{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:12px;padding:clamp(10px,2vh,22px) clamp(12px,2.4vw,32px);
+  pointer-events:none;color:#efe0c2;transition:opacity .4s ease}
+.hud.hide{opacity:0}
+.hudL{display:flex;align-items:baseline;gap:10px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.hudL .no{font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.hudL .nm{font-size:clamp(15px,1.5vw,19px);letter-spacing:.34em;color:#f6e9d1}
+.hudR{display:flex;align-items:center;gap:clamp(8px,1vw,16px);flex-wrap:wrap;justify-content:flex-end}
+.meter{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.16em;
+  color:#e8d8b8;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.meter .track{width:56px;height:4px;background:rgba(240,225,200,.22);overflow:hidden}
+.meter .track i{display:block;height:100%;width:0;transition:width .6s cubic-bezier(.2,.7,.3,1);
+  background:linear-gradient(90deg,#d9b978,#f4e2b6)}
+.meter.h .track i{background:linear-gradient(90deg,#8e2b23,#c9503f)}
+.meter .num{font-size:11px;color:rgba(240,225,200,.75);min-width:14px}
+.ibtn{pointer-events:auto;font-size:12px;letter-spacing:.18em;color:#eaddc4;
+  border:1px solid rgba(199,160,90,.4);padding:5px 10px;background:rgba(20,13,11,.55);
+  transition:.2s ease;backdrop-filter:blur(2px)}
+.ibtn:hover{background:rgba(120,30,24,.7);border-color:rgba(226,180,120,.8);color:#fff3dc}
+.ibtn em{font-style:normal;color:var(--gold);margin-left:3px}
+
+/* ============ 底栏 ============ */
+.panel{position:relative;z-index:25;flex:0 0 auto;max-height:48vh;overflow:auto;
+  padding:11px clamp(16px,3vw,52px) 10px;
+  background:
+    radial-gradient(120% 140% at 12% 0%,rgba(255,252,240,.75),rgba(255,252,240,0) 62%),
+    repeating-linear-gradient(0deg,rgba(120,92,52,.05) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(120,92,52,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f3e8cf 0%,#e9d9b8 70%,#dfcda9 100%);
+  border-top:1px solid rgba(110,31,27,.55);
+  box-shadow:0 -16px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,251,235,.6);
+  transition:max-height .3s ease;
+}
+.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+  background:linear-gradient(180deg,rgba(110,31,27,.85),rgba(110,31,27,.35));opacity:.7}
+.pbody{position:relative;min-height:44px}
+.who{display:inline-block;font-size:12px;letter-spacing:.28em;color:var(--red);
+  padding:1px 0 3px;margin-bottom:2px;border-bottom:1px solid rgba(163,50,42,.35)}
+.who.w-nar{color:#6b5540}
+.who.w-cha{color:#8a6a2c}
+.who.w-mei{color:#a3322a}
+.who.w-dao{color:#3d4a3f}
+.who.w-chen{color:#7a4a6a}
+.line{font-size:clamp(15px,1.42vw,19.5px);line-height:1.98;letter-spacing:.045em;color:#241b15;
+  min-height:2em;text-align:justify;white-space:pre-wrap}
+.line .dim{color:rgba(40,28,20,.55)}
+.pfoot{display:flex;align-items:center;gap:10px;margin-top:7px;min-height:26px}
+.hint{font-size:11.5px;letter-spacing:.22em;color:rgba(59,46,37,.5)}
+.pprog{margin-left:auto;font-size:11px;letter-spacing:.24em;color:rgba(59,46,37,.42)}
+.skip{font-size:12px;letter-spacing:.2em;padding:5px 14px;
+  color:#f3e6cd;background:linear-gradient(180deg,#8f2b24,#6e1f1b);
+  border:1px solid rgba(255,220,180,.25);box-shadow:0 2px 10px rgba(90,20,15,.35);transition:.2s}
+.skip:hover{background:linear-gradient(180deg,#a3322a,#7d231d)}
+.skip.hidden{display:none}
+
+/* 抉择 */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 2px}
+.choices.one{grid-template-columns:1fr}
+.choice{position:relative;text-align:left;padding:9px 12px 9px 30px;
+  border:1px solid rgba(110,31,27,.34);background:
+    linear-gradient(180deg,rgba(255,252,242,.72),rgba(240,228,202,.55));
+  transition:.18s ease;overflow:hidden}
+.choice::before{content:"·";position:absolute;left:12px;top:8px;color:var(--red);font-size:18px;line-height:1}
+.choice:hover:not(:disabled){border-color:rgba(163,50,42,.85);transform:translateY(-1px);
+  background:linear-gradient(180deg,rgba(255,250,238,.95),rgba(246,232,203,.85));
+  box-shadow:0 6px 18px rgba(110,31,27,.16)}
+.choice:disabled{opacity:.5;filter:grayscale(.4)}
+.ct{display:block;font-size:clamp(13.5px,1.16vw,15.5px);line-height:1.6;letter-spacing:.02em;color:#2a2019}
+.cs{display:block;margin-top:3px;font-size:11.5px;letter-spacing:.08em;color:#7d6244}
+.cs.lock{color:#8f4b3f;opacity:.85}
+
+/* ============ 章节卡 ============ */
+.chapcard{position:absolute;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;
+  opacity:0;transition:opacity .55s ease;
+  background:radial-gradient(90% 80% at 50% 50%,rgba(38,14,11,.94),rgba(12,7,6,.985))}
+.chapcard.on{opacity:1}
+.cc-in{text-align:center;transform:translateY(8px);transition:transform .8s ease}
+.chapcard.on .cc-in{transform:translateY(0)}
+.cc-no{font-size:12px;letter-spacing:.62em;color:rgba(199,160,90,.8);margin-bottom:14px;padding-left:.62em}
+.cc-name{font-size:clamp(38px,6.4vw,76px);letter-spacing:.36em;color:#f4e6c9;padding-left:.36em;
+  text-shadow:0 4px 24px rgba(0,0,0,.8)}
+.cc-rule{width:120px;height:1px;margin:18px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(199,160,90,.85),transparent)}
+
+/* ============ 封面 ============ */
+.cover{position:absolute;inset:0;z-index:85;display:flex;align-items:center;justify-content:flex-start;
+  overflow:hidden;transition:opacity .9s ease}
+.cover.gone{opacity:0;pointer-events:none}
+.cbg{position:absolute;inset:-2%;background-size:cover;background-position:center;
+  filter:brightness(.52) saturate(.9) contrast(1.02);animation:coverDrift 30s ease-in-out infinite alternate}
+@keyframes coverDrift{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+.cveil{position:absolute;inset:0;background:
+  linear-gradient(96deg,rgba(10,6,5,.94) 0%,rgba(10,6,5,.8) 32%,rgba(10,6,5,.3) 58%,rgba(10,6,5,.5) 100%),
+  radial-gradient(78% 66% at 62% 40%,rgba(24,12,9,0),rgba(10,6,5,.72) 92%)}
+.cin{position:relative;z-index:3;text-align:left;padding:26px 24px 26px clamp(24px,8vw,120px);
+  max-width:min(700px,74vw);animation:fadeUp 1.2s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cv-series{font-size:clamp(11px,1.05vw,13px);letter-spacing:.66em;color:rgba(199,160,90,.92);padding-left:.1em}
+.cv-titlerow{display:flex;align-items:flex-end;gap:clamp(18px,2.6vw,38px);
+  margin:clamp(8px,2.2vh,24px) 0 clamp(10px,2.2vh,22px)}
+.cv-title{position:relative;font-size:clamp(54px,9.4vw,132px);letter-spacing:.18em;color:#f6e9cf;
+  line-height:1.06;text-shadow:0 6px 40px rgba(0,0,0,.85),0 0 90px rgba(163,50,42,.35)}
+.cv-title::after{content:"";position:absolute;left:4px;bottom:-8px;width:74%;height:10px;
+  background:radial-gradient(closest-side,rgba(150,36,28,.8),transparent);filter:blur(5px)}
+.cv-seal{flex:0 0 auto;width:clamp(28px,2.9vw,42px);height:clamp(42px,4.3vw,60px);background:#a3322a;color:#fbeed4;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:clamp(12px,1.15vw,16px);line-height:1;transform:rotate(-3deg) translateY(-12px);
+  box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.cv-sub{font-size:clamp(12.5px,1.24vw,15.5px);letter-spacing:.18em;color:rgba(240,226,200,.86);line-height:2}
+.cv-btns{display:flex;gap:12px;margin:clamp(18px,3.4vh,34px) 0 0;flex-wrap:wrap}
+.inkbtn{font-size:clamp(14px,1.3vw,16px);letter-spacing:.42em;padding:13px 34px 13px 40px;color:#f8ecd4;
+  background:linear-gradient(180deg,#9d2f27,#6e1f1b);border:1px solid rgba(255,220,180,.32);
+  box-shadow:0 10px 30px rgba(90,15,12,.5),inset 0 1px 0 rgba(255,235,205,.25);transition:.22s}
+.inkbtn:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(140,30,24,.6)}
+.ghostbtn{font-size:clamp(12px,1.15vw,14px);letter-spacing:.3em;padding:11px 22px 11px 25px;
+  color:rgba(240,226,200,.9);border:1px solid rgba(199,160,90,.45);transition:.22s}
+.ghostbtn:hover{border-color:rgba(230,180,120,.9);color:#fff5e2;background:rgba(120,30,24,.3)}
+.cv-foot{margin-top:clamp(16px,3vh,30px);font-size:11.5px;letter-spacing:.34em;color:rgba(240,226,200,.42)}
+@media (max-aspect-ratio:1/1){
+  .cover{align-items:flex-start;justify-content:center;padding-top:11vh}
+  .cin{text-align:center;max-width:92vw;padding:14px}
+  .cv-titlerow{justify-content:center}
+  .cv-btns{justify-content:center}
+  .cv-title::after{left:50%;transform:translateX(-50%)}
+  .cbg{background-position:66% center;filter:brightness(.4) saturate(.9)}
+}
+
+/* ============ 结局 ============ */
+.endscreen{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 1s ease;overflow:hidden}
+.endscreen.on{opacity:1;pointer-events:auto}
+.esbg{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:brightness(.42) saturate(.8) blur(1px);transform:scale(1.04)}
+.endscreen::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(70% 60% at 50% 45%,rgba(12,7,5,.35),rgba(8,5,4,.94) 80%)}
+.esin{position:relative;z-index:3;max-width:min(820px,88vw);max-height:88vh;overflow:auto;
+  text-align:center;padding:clamp(18px,3vh,34px) clamp(18px,4vw,44px);
+  animation:fadeUp 1s ease both}
+.esrank{display:inline-block;font-size:11.5px;letter-spacing:.42em;padding:5px 12px 5px 16px;
+  color:#fbeed4;background:#8f2b24;border:1px solid rgba(255,220,180,.38);margin-bottom:16px;
+  box-shadow:0 6px 20px rgba(80,15,10,.5)}
+.esname{font-size:clamp(40px,7vw,74px);letter-spacing:.3em;padding-left:.3em;color:#f7ead0;
+  text-shadow:0 6px 30px rgba(0,0,0,.9),0 0 70px rgba(163,50,42,.3)}
+.eslines{margin:clamp(16px,2.6vh,26px) auto 0;text-align:left}
+.eslines p{font-size:clamp(13.5px,1.35vw,16.5px);line-height:2.15;letter-spacing:.05em;
+  color:rgba(240,229,208,.9);margin:0 0 12px;text-align:justify}
+.eslines p:first-child{color:#f8eed8}
+.esstat{margin-top:10px;font-size:11.5px;letter-spacing:.26em;color:rgba(199,160,90,.9)}
+.esbtns{display:flex;gap:12px;justify-content:center;margin-top:clamp(16px,2.6vh,26px);flex-wrap:wrap}
+
+/* ============ 弹层 ============ */
+.modal{position:absolute;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(8,5,4,.82);backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.mbox{position:relative;width:min(720px,94vw);max-height:86vh;overflow:auto;
+  background:linear-gradient(180deg,#f4ead2,#e6d5b2);border:1px solid rgba(199,160,90,.6);
+  box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,252,240,.35);
+  padding:26px clamp(20px,3vw,38px) 24px}
+.mbox::before{content:"";position:absolute;inset:10px;border:1px solid rgba(110,31,27,.18);pointer-events:none}
+.mtitle{font-size:20px;letter-spacing:.34em;color:var(--ink);padding-left:.34em}
+.msub{margin-top:6px;font-size:11.5px;letter-spacing:.22em;color:rgba(59,46,37,.55)}
+.mclose{position:absolute;right:14px;top:12px;font-size:13px;letter-spacing:.2em;color:#6b5540;
+  padding:5px 10px;border:1px solid rgba(110,31,27,.25);transition:.2s}
+.mclose:hover{background:rgba(110,31,27,.1)}
+.mbody{margin-top:18px}
+.clue{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed rgba(110,31,27,.22)}
+.clue .cn{flex:0 0 24px;height:24px;display:grid;place-items:center;font-size:11.5px;
+  color:#f3e6cd;background:rgba(110,31,27,.82);border-radius:50%}
+.clue .cc{flex:1;min-width:0}
+.clue .cc b{display:block;font-size:14.5px;letter-spacing:.12em;color:#2a2019;font-weight:600}
+.clue .cc p{margin:4px 0 0;font-size:12.5px;line-height:1.9;color:#5a4835;letter-spacing:.02em}
+.clue .cm{font-size:11.5px;color:#8a6a2c;letter-spacing:.1em;padding-top:2px}
+.mempty{font-size:13px;line-height:2;color:#6b5540;letter-spacing:.08em;padding:12px 0}
+.ebook{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ecard{border:1px solid rgba(110,31,27,.28);padding:14px;background:rgba(255,252,242,.4)}
+.ecard.lock{opacity:.55;border-style:dashed}
+.ecard .en{font-size:17px;letter-spacing:.28em;color:#2a2019}
+.ecard .er{margin-top:6px;font-size:11px;letter-spacing:.2em;color:#8a6a2c}
+.ecard .ed{margin-top:8px;font-size:11.5px;line-height:1.8;color:#6b5540}
+.howto p{font-size:13.5px;line-height:2.05;margin:0 0 10px;color:#43342a;letter-spacing:.03em}
+.howto p b{color:var(--red);font-weight:600}
+.howto .k{display:inline-block;border:1px solid rgba(163,50,42,.6);color:#a3322a;
+  padding:0 5px;font-size:12px;margin:0 2px}
+
+/* 印章 */
+.seal{position:absolute;right:clamp(14px,2vw,26px);bottom:14px;width:46px;height:46px;
+  display:grid;grid-template-columns:1fr 1fr;place-items:center;
+  background:#a3322a;color:#fbeed4;font-size:15px;line-height:1;
+  box-shadow:0 2px 8px rgba(110,31,27,.35);transform:rotate(-4deg);opacity:.92;pointer-events:none}
+.seal span{display:block;transform:scale(.92)}
+
+@media (max-width:760px){
+  .panel{padding:10px 18px 12px}
+  .line{font-size:15.5px;line-height:1.95}
+  .choices{grid-template-columns:1fr}
+  .hudR .meter{display:none}
+  .fig{height:66%;bottom:10%}
+  .ebook{grid-template-columns:1fr}
+  .hot{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:12.5px}
+  .hud{padding:10px 12px}
+  .hudL .nm{letter-spacing:.24em}
+}
+@media (max-aspect-ratio:1/1){
+  .stage{padding-top:46px}
+  .view{flex:0 0 auto;aspect-ratio:16/9}
+  .panel{flex:1 1 auto;max-height:none;display:flex;flex-direction:column;overflow:auto}
+  .pbody{margin-top:auto}
+  .pfoot{margin-bottom:auto;margin-top:10px}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- ===== 画面区 ===== -->
+  <div class="view" id="view">
+    <div class="canvas" id="canvas">
+      <div class="bgl" id="bgA"></div>
+      <div class="bgl" id="bgB"></div>
+      <div class="fig" id="fig"><img id="figimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
+      <div class="veil"></div>
+      <div class="grain"></div>
+      <div class="hots" id="hots"></div>
+      <div class="cnr tl"></div><div class="cnr tr"></div><div class="cnr bl"></div><div class="cnr br"></div>
+    </div>
+  </div>
+
+  <!-- ===== HUD ===== -->
+  <div class="hud" id="hud">
+    <div class="hudL">
+      <span class="no" id="hudNo">序</span>
+      <span class="nm" id="hudName">画皮</span>
+    </div>
+    <div class="hudR">
+      <div class="meter"><span>明</span><span class="track"><i id="barM"></i></span><span class="num" id="numM">0</span></div>
+      <div class="meter h"><span>惑</span><span class="track"><i id="barH"></i></span><span class="num" id="numH">0</span></div>
+      <button class="ibtn" id="btnClues">疑点录<em id="clueNum">0</em></button>
+      <button class="ibtn" id="btnEnds">结局</button>
+      <button class="ibtn" id="btnSound">音 · 开</button>
+    </div>
+  </div>
+
+  <!-- ===== 底栏 ===== -->
+  <div class="panel" id="panel">
+    <div class="pbody">
+      <div class="who" id="who">旁白</div>
+      <div class="line" id="line"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+    <div class="pfoot">
+      <span class="hint" id="hint">单击继续</span>
+      <span class="pprog" id="pprog"></span>
+      <button class="skip hidden" id="btnSkip">继续</button>
+    </div>
+  </div>
+
+  <!-- ===== 章节卡 ===== -->
+  <div class="chapcard" id="chapcard">
+    <div class="cc-in">
+      <div class="cc-no" id="ccNo"></div>
+      <div class="cc-name" id="ccName"></div>
+      <div class="cc-rule"></div>
+    </div>
+  </div>
+
+  <!-- ===== 封面 ===== -->
+  <div class="cover" id="cover">
+    <div class="cbg" id="cbg"></div>
+    <div class="cveil"></div>
+    <div class="cin">
+      <div class="cv-series">聊斋夜行 · 鬼卷</div>
+      <div class="cv-titlerow">
+        <div class="cv-title">畫 皮</div>
+        <div class="cv-seal"><span>聊</span><span>齋</span></div>
+      </div>
+      <div class="cv-sub">你是书生王生。细察破绽，慎做抉择。</div>
+      <div class="cv-btns">
+        <button class="inkbtn" id="btnStart">入 夜</button>
+        <button class="ghostbtn" id="btnHow">玩法</button>
+        <button class="ghostbtn" id="btnBook">结局册</button>
+      </div>
+      <div class="cv-foot">五折 · 五种下场</div>
+    </div>
+  </div>
+
+  <!-- ===== 结局 ===== -->
+  <div class="endscreen" id="endscreen">
+    <div class="esbg" id="esbg"></div>
+    <div class="esin">
+      <div class="esrank" id="esRank"></div>
+      <div class="esname" id="esName"></div>
+      <div class="eslines" id="esLines"></div>
+      <div class="esstat" id="esStat"></div>
+      <div class="esbtns">
+        <button class="inkbtn" id="btnAgain">再行一夜</button>
+        <button class="ghostbtn" id="btnBook2">结局册</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 弹层 ===== -->
+  <div class="modal" id="modal">
+    <div class="mbox">
+      <button class="mclose" id="mclose">合上</button>
+      <div class="mtitle" id="mtitle">疑点录</div>
+      <div class="msub" id="msub"></div>
+      <div class="mbody" id="mbody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= 素材 ================= */
+var IMG = {
+  s1:'assets/s1.jpg',
+  s2:'assets/s2.jpg',
+  s3:'assets/s3.jpg',
+  s4:'assets/s4.jpg',
+  s5:'assets/s5.jpg',
+  s6:'assets/s6.jpg',
+  girl:'assets/girl.png'
+};
+
+/* ================= 剧情 ================= */
+var SCENES = [
+{
+  no:'第一折', name:'夜行', bg:IMG.s1, fig:IMG.girl,
+  enter:[
+    {w:'旁白', s:'天还没亮。你收完邻村的租账，一个人走回城。露水重，雾从田埂上漫过来，把路啃得只剩一线。'},
+    {w:'旁白', s:'城楼还压在远处，檐角挑着一盏没熄的灯。就在灯影和雾之间，立着一个人。'},
+    {w:'旁白', s:'女子。素白衣裙，怀里抱一只青布包袱，鬓边一朵将谢的白花。她抬起脸——粉面朱唇，眉心一点花钿。'},
+    {w:'梅氏', s:'「郎君。」声音很轻，「妾姓梅。父母贪财，把妾卖与城南盐商作妾。不堪打骂，逃出来三日了。郎君若肯收留，妾愿执箕帚。」'},
+    {w:'旁白', s:'雾里静了一静。她笑的时候，眼尾的胭脂并不动。'},
+    {w:'旁白', s:'三更天里的话，要慢些听。你不急着答——先看。'}
+  ],
+  hot:[
+    {x:56.5,y:28,name:'鬓边',m:3,clue:'纸的接缝',d:'鬓边那一线格外齐整，齐得像纸的接缝。你想起庙会上剪的纸人。'},
+    {x:56.5,y:50,name:'青布包袱',m:2,clue:'七道死结',d:'包袱轻得不像话。捆绳却打了七道死结，绳头压在里头——不是怕散，是怕人打开。'},
+    {x:56.5,y:89,name:'绣鞋',m:3,clue:'干泥的绣鞋',d:'绣鞋湿透了。可鞋底的泥是干的——干得发白，像从来没有踩过土。'},
+    {x:42,y:84,name:'雾里的脚印',m:2,clue:'半途的脚印',d:'雾里有一串脚印，只到路当中就断了。像是走到这里，脚就不必再落地。'}
+  ],
+  choices:[
+    {t:'「夜深露重，姑娘先随我回府罢。」', sub:'她跟在半步之外，鞋底很轻。', h:2, next:1, follow:[
+      {w:'梅氏', s:'「多谢郎君。」她低头福了一福，把包袱往怀里紧了紧。'},
+      {w:'旁白', s:'她跟在半步之外，鞋底轻得几乎没有声音。你回头，她正抬手替你拨开一枝斜出来的槐枝。'}
+    ]},
+    {t:'「雾里看不清人。姑娘且说说，城南哪一户盐商，姓什么？」', sub:'先问，再信。', m:1, h:1, next:1, follow:[
+      {w:'梅氏', s:'「姓……周。」答得极快。她又低声补一句，「东街第三家，门前两棵槐。」'},
+      {w:'旁白', s:'城南东街第三家是当铺。两棵槐，长在城隍庙前。'},
+      {w:'旁白', s:'你把这笔记在心里，没有说破。她望着你，眼里什么都没有。'}
+    ]},
+    {t:'「此处距城南三十里。姑娘一双绣鞋，走不到这里。」', sub:'把话说破，看她怎么接。', req:{ming:7}, reqText:'（明不足七——你还没有把话说破的底气）', end:'escape'}
+  ]
+},
+{
+  no:'第二折', name:'藏娇', bg:IMG.s2, fig:null,
+  enter:[
+    {w:'旁白', s:'你还是把她带回了府。西厢原是你读书的地方，如今多了一盏灯、一架妆奁，和一股说不上来的味道——像新糊的窗纸，又像雨后的坟土。'},
+    {w:'陈氏', s:'「这女子来历不明。府里人多口杂，不如先送她去城外尼庵。」你应了声「明日便办」。明日复明日。'},
+    {w:'旁白', s:'第七夜。她在灯下描眉，一笔，一笔，极慢。你站在门边看了很久，忽然觉得——她描的不是自己的眉。'},
+    {w:'旁白', s:'灯花爆了一下。她没抬头，只说：「郎君站了半个时辰了，进来坐罢。」'},
+    {w:'旁白', s:'你没有进去。你在门边，把这一屋子的东西，从头看到尾。'}
+  ],
+  hot:[
+    {x:94.5,y:27,name:'铜镜',m:3,clue:'镜中淡影',d:'铜镜里映着窗、映着灯、映着屏风后的人。只是那人影的边缘，比窗棂淡了一分——像墨还没有干透。'},
+    {x:54,y:39,name:'屏风上的画',m:3,clue:'多出来的人',d:'屏风上画的是远山。你看了七日，今夜才发现：山脚下多了一个小小的人影，穿着白衣。'},
+    {x:79,y:28,name:'屏后的影子',m:3,clue:'无发的影',d:'灯在她身后。屏风上映出的影子，没有发髻。'},
+    {x:52,y:56,name:'烛与香炉',m:2,clue:'不摇的烛',d:'烛火直直地烧，不摇。可窗纸在动。香炉里的灰也是直的，一根没倒。'}
+  ],
+  choices:[
+    {t:'「明日一早，送她去城外尼庵。」', sub:'断了这桩事，也就断了这口气。', m:1, next:2, follow:[
+      {w:'陈氏', s:'「郎君舍得？」'},
+      {w:'旁白', s:'你没有答。'},
+      {w:'旁白', s:'第二日，尼庵的师太说，庵里昨夜起了一场火，只烧了一间空屋。'},
+      {w:'旁白', s:'她仍坐在西厢，替自己描眉。'}
+    ]},
+    {t:'「今夜便去西厢，把话问明白。」', sub:'推门进去，问个清楚。', h:2, next:2, follow:[
+      {w:'旁白', s:'你推门进去。她从镜前转过身，脸上是新描的眉，眉梢还湿着。'},
+      {w:'梅氏', s:'「郎君要问什么？」她把一柄薄小刀搁回妆奁，「问我为何不怕？还是问我，为何不饿？」'},
+      {w:'旁白', s:'你退了出来。你想不起来自己是怎么退出来的。'}
+    ]},
+    {t:'「什么都不问。她既无害，何必自扰。」', sub:'眼不见，心不烦。', h:3, next:2, follow:[
+      {w:'旁白', s:'你回房睡了，睡得极沉。'},
+      {w:'旁白', s:'梦里有人坐在床边，替你掖被角。指甲很凉。'}
+    ]}
+  ]
+},
+{
+  no:'第三折', name:'街口', bg:IMG.s3, fig:null,
+  enter:[
+    {w:'旁白', s:'次日午后，你上街买纸。日头还挂在檐上，街口却凉，凉得像井底。'},
+    {w:'旁白', s:'卦摊后坐着个老道，灰褐旧袍，须发花白。他没看你，先开口：「郎君身上，有股纸灰气。」'},
+    {w:'道士', s:'「府上近日，可添了人口？」你笑说没有。他这才抬眼，眼底很静：「你眉心黑气已成。今夜三更，你自会知道。到那时，别喊。」'},
+    {w:'旁白', s:'他把一柄白丝拂尘搁在桌上。尘尾细白，摸上去像人发，凉得像水。'},
+    {w:'旁白', s:'伸手之前，你先把摊上的东西看清了。'}
+  ],
+  hot:[
+    {x:46,y:52,name:'拂尘',m:2,clue:'断尘',d:'尘尾断了一缕，断口很齐。老道说：「前几日，收了个不肯走的。」'},
+    {x:44,y:84,name:'黄纸符',m:3,clue:'生辰符',d:'符上朱砂还湿。写的是你的生辰八字——连时辰都对。你从没对第二个人说过。'},
+    {x:14,y:22,name:'朱幡',m:2,clue:'倒笔的幡',d:'幡上画的是符。中间那一笔却是倒着的。倒着的那一笔，像一张皮的边。'},
+    {x:74,y:79,name:'铜铃',m:3,clue:'自响的铃',d:'铜铃无风自响。响一声，停一停，像有人在里头数：一、二、三……'}
+  ],
+  choices:[
+    {t:'「道长既知，可有解法？」', sub:'低头，求个法子。', m:2, flag:'talisman', next:3, follow:[
+      {w:'道士', s:'「拿着。挂门上，夜里别开门。」他递过拂尘，又压低声音，「若非要自己看清，三更从窗纸破处往里看。看一眼就够，别多看。」'}
+    ]},
+    {t:'「子不语怪力乱神。」放下三文钱，转身便走。', sub:'不信，也不必听。', h:3, next:3, follow:[
+      {w:'旁白', s:'走出十步，你听见身后那老道说：「不肯信的，向来死得最慢。」'},
+      {w:'旁白', s:'你回头，卦摊已经收了。'}
+    ]},
+    {t:'「若她真是邪物，我该如何验它？」', sub:'不求解法，只求看清。', m:3, next:3, follow:[
+      {w:'道士', s:'「验什么？你早看见了，只是不肯认。」他把拂尘收回袖里，「真要验，就去看她的眉——画到第几笔，纸会起毛。」'}
+    ]}
+  ]
+},
+{
+  no:'第四折', name:'窥窗', bg:IMG.s4, fig:null,
+  enter:[
+    {w:'旁白', s:'三更。你没睡着。'},
+    {w:'旁白', s:'你提着灯，绕到西厢后窗。窗纸旧了，被风搡得一鼓一瘪。'},
+    {w:'旁白', s:'你伸出指头，戳了一个小孔。'},
+    {w:'旁白', s:'冷绿的烛光。她背对着窗坐着，双肩微微驼着，伏在案上，一笔，一笔。'},
+    {w:'旁白', s:'案上摊着一张东西。扁平、柔软，眉眼俱全——那是梅娘的脸。她正握着细笔，替那张脸描眉。'},
+    {w:'旁白', s:'笔尖停在眉梢。她没有回头，只轻轻说了一句：「郎君，看够了么？」'},
+    {w:'旁白', s:'后退之前，你把最后一眼看尽了。'}
+  ],
+  hot:[
+    {x:44,y:66,name:'案上的人皮',m:3,clue:'一张人皮',d:'不是画。是一张完整的人皮：眉、眼、唇、颈，连耳后那颗小痣都在。皮的内里朝上，泛着薄薄一层光。'},
+    {x:68,y:28,name:'墙上的影',m:3,clue:'不随身的影',d:'墙上那道影子没有跟着她弯腰。它直直立着，脖子太长，肩膀太高，像有人把一张皮撑在竹竿上晾着。'},
+    {x:20,y:50,name:'绿烛',m:2,clue:'绿烛如鳞',d:'烛是绿的。蜡油滴在案上不流，凝成一小块一小块，像鳞。'},
+    {x:16,y:80,name:'窗棂的旧痕',m:3,clue:'揭走的符',d:'窗棂上有一圈方形的旧痕，颜色比别处浅——像贴过一张符，又被谁用指甲一层层刮走了。'}
+  ],
+  choices:[
+    {t:'「屏住气，一步、一步退回廊下。」', sub:'不动声色，先退。', m:1, next:4, follow:[
+      {w:'旁白', s:'你退了三步。脚跟撞上廊下那只铜铃。'},
+      {w:'旁白', s:'铃响了一声。屋里的笔，停了。'}
+    ]},
+    {t:'「撞开门，抢那张皮。」', sub:'先夺了她的皮，看她怎么扮人。', m:2, h:2, flag:'grab', next:4, follow:[
+      {w:'旁白', s:'门被你撞开。她没有拦你，只把笔放下，很温柔地笑：「郎君要它，便拿去。」'},
+      {w:'旁白', s:'你抱着那张皮往外跑。它在你怀里软得像一件脱下来的衣裳，还带着体温。'}
+    ]},
+    {t:'「唤她的名字，问她到底是谁。」', sub:'当面问，当面看。', m:1, flag:'call', next:4, follow:[
+      {w:'旁白', s:'「梅娘。」你听见自己的声音在抖，「你到底是谁？」'},
+      {w:'旁白', s:'她转过身来。'},
+      {w:'旁白', s:'那张脸上什么也没有。眉、眼、唇，都是空白的一片，白得像新糊的窗纸。'}
+    ]}
+  ]
+},
+{
+  no:'第五折', name:'破门', bg:IMG.s5, fig:null,
+  enter:[
+    {w:'旁白', s:'门自己开了。风把屋里那盏绿烛吹灭。'},
+    {w:'旁白', s:'黑暗里，有什么东西直起身子——很高。肩胛像两把撑开的伞骨。'},
+    {w:'旁白', s:'你跑。跑过天井，跑过影壁，跑到街口。卦摊还在，老道还坐在那儿，像一夜没走。'},
+    {w:'道士', s:'「来了。」他把拂尘塞进你手里，「挂门上。只能挡一刻。」'},
+    {w:'旁白', s:'你挂上了。它来了。白丝一根一根断在风里，落了一地，像下了一场雪。'},
+    {w:'旁白', s:'门闩断了。你背抵着墙，看它伸出手——那手上没有皮，红得干净。'}
+  ],
+  hot:[],
+  choices:[
+    {t:'「举起灯，照它——把这出戏看穿。」', sub:'看清它，就等于要它的命。', req:{ming:30,huo:3}, reqText:'（明不足三十，或惑已过三——此刻你还看不清它）', end:'shadow'},
+    {t:'「夺过那张人皮，掷进烛火。」', sub:'烧了皮，看它还怎么扮人。', req:{ming:18,alt:'talisman'}, reqText:'（明不足十八，手里也没有符——你连那张皮在哪都摸不着）', end:'ash'},
+    {t:'「扑上去，抱住那具没有皮的身子。」', sub:'它很凉。', end:'painted'},
+    {t:'「闭眼，任它来。」', sub:'不敢看，也就不必看了。', end:'heart'}
+  ]
+}
+];
+
+var ENDINGS = {
+  shadow:{
+    name:'照影', rank:'上上签', img:IMG.s5,
+    hint:'据说，有人举起灯，把它看穿了。',
+    lines:[
+      '你把灯举到脸前。灯火照过去，那东西退了半步——它怕的不是灯，是被看清。',
+      '「你不是梅娘。」你听见自己一字一字地说，「你是画。画里的人，不该有影子。」',
+      '它没有脸。可就在那一瞬间，它的边缘开始起毛，像一张浸了水的纸。',
+      '街口那盏灯亮了。老道从雾里走进来，拂尘一展，白丝缠住那团东西。它没有叫，只一点点塌下去，最后剩下一张湿透的皮，摊在石板路上。',
+      '天亮时，皮已经烧成一小堆灰。你用靴尖拨了拨，灰里有一支笔。',
+      '后来你还是夜行，只是再不往雾里看人。看清了，就不必怕；看不清的，才跟人一辈子。'
+    ]
+  },
+  escape:{
+    name:'不入画中', rank:'上签', img:IMG.s1,
+    hint:'据说，有人在雾里就把话说破了。',
+    lines:[
+      '你把话说破了。她脸上裂开一线，像旧墙上的缝。',
+      '雾忽然散得很干净。路当中只剩一只湿透的绣鞋，和一小片白纸。',
+      '你捡起那片纸。上面画着半张脸，眉心一点花钿，眉梢停在一笔未落的地方。',
+      '你把它烧了。此后十年，你夜行必点灯，路过荒野必回头。',
+      '你活到了很老，老到能对孙子说：夜里遇见的美人，多半不是人——这话，我年轻时验过。'
+    ]
+  },
+  ash:{
+    name:'画皮归烬', rank:'中签', img:IMG.s5,
+    hint:'据说，有人把那张皮掷进了火里。',
+    lines:[
+      '你抢过那张皮，回身掷进倾倒的烛火。',
+      '火苗是绿的，一下窜上房梁。皮在火里卷起来，卷成一个很小的、蜷着的人形，然后散了。',
+      '那具没有皮的东西站在门口，慢慢矮下去，塌成一堆尘土。',
+      '你在灰里捡回半张脸——眉毛只描了一半，正是你看了七日的那一笔。',
+      '此后每逢阴天，你的眉梢会发痒。像有人还在那儿，替你补那一笔。'
+    ]
+  },
+  heart:{
+    name:'无心', rank:'下签', img:IMG.s2,
+    hint:'据说，有人闭上了眼。',
+    lines:[
+      '你闭上了眼。',
+      '没有疼。只是胸口忽然空了一下，像有人从那里取走了一件本来不属于你的东西。',
+      '第二日，陈氏在西厢找到你。你躺在地上，胸口一个洞，血已经凝了。',
+      '她抱着你哭了三日。第四日，她去求那个老道。老道说：「去街上，求那个吃痰的疯子。他打你，你便受着。」',
+      '她受了。回来时，你胸口长出一颗心——是热的。只是从那天起，你再没有做过梦。',
+      '——原文里，王生是被妻子救回来的。可有些人救回来，也就不再是原来那个人了。'
+    ]
+  },
+  painted:{
+    name:'画中人', rank:'下下签', img:IMG.s2,
+    hint:'据说，有人扑上去抱住了它。',
+    lines:[
+      '你扑了上去，抱住它。它很凉，凉得像一件刚洗过的衣裳。',
+      '它没有推开你。它只是把手放在你背上，很轻地，从上往下，抚了一遍。',
+      '后来街坊说，王家的西厢住进了一位更标致的娘子：脸白，眉细，笑起来眼尾的胭脂不动。',
+      '而城里再没人见过王生。有人说他进京赴考去了；也有人说，某个夜里看见书斋的灯下坐着两个人，一个在描眉，一个被描。'
+    ]
+  }
+};
+
+var END_ORDER = ['shadow','escape','ash','heart','painted'];
+
+/* ================= 状态 ================= */
+var S = { ming:0, huo:0, clues:[], flags:{}, si:-1, phase:'cover' };
+var Q = [], afterQ = null, isTyping = false, typeTimer = null, pendingText = '', pendingDone = null;
+var hotsTotal = 0, hotsDone = 0, bgTop = false;
+
+var $ = function(s){ return document.querySelector(s); };
+var view = $('#view'), canvas = $('#canvas'), hotsEl = $('#hots');
+var lineEl = $('#line'), whoEl = $('#who'), choicesEl = $('#choices'), hintEl = $('#hint'), skipBtn = $('#btnSkip');
+
+/* ================= 音效 ================= */
+var AC = null, soundOn = true;
+function tone(freq, dur, type, vol){
+  if(!soundOn) return;
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, AC.currentTime);
+    g.gain.linearRampToValueAtTime(vol || 0.05, AC.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur + 0.02);
+  }catch(e){}
+}
+function sfx(kind){
+  if(kind === 'find'){ tone(880, .22, 'sine', .045); setTimeout(function(){ tone(1320, .3, 'sine', .03); }, 70); }
+  else if(kind === 'pick'){ tone(196, .28, 'triangle', .05); }
+  else if(kind === 'end'){ tone(147, 1.4, 'sine', .05); }
+}
+
+/* ================= 尺寸 ================= */
+function fitCanvas(){
+  var vw = view.clientWidth, vh = view.clientHeight;
+  if(!vw || !vh) return;
+  var pad = Math.min(18, vw * 0.012);
+  var w = vw - pad * 2, h = w * 9 / 16;
+  if(h > vh - pad * 2){ h = vh - pad * 2; w = h * 16 / 9; }
+  canvas.style.width = Math.round(w) + 'px';
+  canvas.style.height = Math.round(h) + 'px';
+}
+window.addEventListener('resize', fitCanvas);
+if(window.ResizeObserver){ new ResizeObserver(fitCanvas).observe(view); }
+
+/* ================= 背景 ================= */
+function setBg(url, animate){
+  var a = $('#bgA'), b = $('#bgB');
+  if(!animate){
+    a.style.backgroundImage = 'url("' + url + '")'; a.classList.add('on'); b.classList.remove('on');
+    return;
+  }
+  var show = bgTop ? a : b, hide = bgTop ? b : a;
+  show.style.backgroundImage = 'url("' + url + '")';
+  show.classList.add('on'); hide.classList.remove('on');
+  bgTop = !bgTop;
+}
+function setFig(url){
+  var f = $('#fig'), im = $('#figimg');
+  if(!url){ f.classList.remove('on'); return; }
+  im.src = url; setTimeout(function(){ f.classList.add('on'); }, 60);
+}
+
+/* ================= HUD ================= */
+function updateHud(){
+  $('#numM').textContent = S.ming;
+  $('#numH').textContent = S.huo;
+  $('#clueNum').textContent = S.clues.length;
+  $('#barM').style.width = Math.min(100, S.ming / 45 * 100) + '%';
+  $('#barH').style.width = Math.min(100, S.huo / 12 * 100) + '%';
+}
+function setHudScene(no, name, pro){
+  $('#hudNo').textContent = no;
+  $('#hudName').textContent = name;
+  $('#pprog').textContent = pro || '';
+}
+
+/* ================= 文本机 ================= */
+function typeText(text, done){
+  clearInterval(typeTimer);
+  lineEl.textContent = '';
+  pendingText = text; pendingDone = done || null;
+  isTyping = true;
+  var i = 0, n = text.length;
+  var speed = n > 60 ? 22 : 34;
+  typeTimer = setInterval(function(){
+    i += (n > 90 ? 2 : 1);
+    if(i >= n){
+      clearInterval(typeTimer); typeTimer = null; isTyping = false;
+      lineEl.textContent = pendingText;
+      var d = pendingDone; pendingDone = null;
+      if(d) d();
+      return;
+    }
+    lineEl.textContent = text.slice(0, i);
+  }, speed);
+}
+function finishType(){
+  if(!isTyping) return false;
+  clearInterval(typeTimer); typeTimer = null; isTyping = false;
+  lineEl.textContent = pendingText;
+  var d = pendingDone; pendingDone = null;
+  if(d) d();
+  return true;
+}
+function stopType(){
+  if(typeTimer){ clearInterval(typeTimer); typeTimer = null; }
+  isTyping = false; pendingDone = null;
+}
+
+/* ================= 台词队列 ================= */
+function play(lines, done){
+  stopType();
+  Q = lines.slice(); afterQ = done || null;
+  stepQueue();
+}
+function stepQueue(){
+  if(!Q.length){
+    var d = afterQ; afterQ = null;
+    if(d) d();
+    return;
+  }
+  var it = Q.shift();
+  setWho(it.w || '旁白');
+  typeText(it.s, null);
+  hintEl.textContent = '单击继续';
+}
+function setWho(w){
+  whoEl.textContent = w;
+  var map = { '旁白':'w-nar', '梅氏':'w-mei', '道士':'w-dao', '陈氏':'w-chen', '察':'w-cha', '抉择':'w-cha', '细察':'w-cha' };
+  whoEl.className = 'who ' + (map[w] || 'w-nar');
+}
+function advance(){
+  if(isTyping){ finishType(); return; }
+  if(S.phase === 'lines'){ stepQueue(); }
+}
+
+/* ================= 章节 ================= */
+function enterScene(i){
+  var sc = SCENES[i];
+  if(!sc) return;
+  S.si = i; S.phase = 'chapter';
+  Q = []; afterQ = null; stopType();
+  lineEl.textContent = '';
+  hotsEl.innerHTML = ''; choicesEl.innerHTML = '';
+  choicesEl.className = 'choices';
+  skipBtn.classList.add('hidden');
+  hintEl.textContent = '';
+  setBg(sc.bg, true);
+  setFig(sc.fig);
+  setHudScene(sc.no, sc.name, chineseNum(i + 1) + ' / 五');
+  updateHud();
+
+  var cc = $('#chapcard');
+  $('#ccNo').textContent = sc.no;
+  $('#ccName').textContent = sc.name;
+  cc.classList.add('on');
+  setTimeout(function(){
+    cc.classList.remove('on');
+    setTimeout(function(){
+      S.phase = 'lines';
+      var lines = sc.enter.slice();
+      if(i === 4 && S.flags.talisman){
+        lines.splice(3, 0, {w:'旁白', s:'临出门时，你把那张符揣进了怀里。此刻它烫得像一块炭。'});
+      }
+      play(lines, function(){ startInspect(sc); });
+    }, 420);
+  }, 1250);
+}
+function chineseNum(n){ return ['一','二','三','四','五','六','七','八','九'][n - 1] || n; }
+
+/* ================= 细察 ================= */
+function startInspect(sc){
+  S.phase = 'inspect';
+  stopType();
+  hotsEl.innerHTML = '';
+  hotsDone = 0; hotsTotal = 0;
+
+  sc.hot.forEach(function(h, idx){
+    if(h.cond && !S.flags[h.cond]) return;
+    hotsTotal++;
+    var b = document.createElement('button');
+    b.className = 'hot';
+    b.style.left = h.x + '%';
+    b.style.top = h.y + '%';
+    b.innerHTML = '<b>察</b><i class="tip">' + h.name + '</i>';
+    b.addEventListener('click', function(ev){ ev.stopPropagation(); inspect(h, b); });
+    hotsEl.appendChild(b);
+    setTimeout(function(){ b.classList.add('show'); }, 220 + idx * 110);
+  });
+
+  setWho('细察');
+  if(hotsTotal === 0){
+    typeText('这一处，你已经看尽。', null);
+    finishInspect();
+    return;
+  }
+  typeText('朱印处皆可疑。点它，看个明白——看清了，才轮到你说话。', null);
+  hintEl.textContent = '已察 0 / ' + hotsTotal;
+  skipBtn.textContent = '不再细看';
+  skipBtn.classList.remove('hidden');
+}
+
+function inspect(h, btn){
+  if(btn.classList.contains('done')) return;
+  btn.classList.add('done');
+  btn.innerHTML = '<b>已察</b>';
+  hotsDone++;
+  if(h.m) S.ming += h.m;
+  if(h.h) S.huo += h.h;
+  S.clues.push({ name:h.clue, d:h.d, m:h.m || 0 });
+  updateHud();
+  sfx('find');
+
+  setWho('察');
+  typeText(h.d + (h.m ? '\n（明 +' + h.m + '）' : ''), null);
+  hintEl.textContent = '已察 ' + hotsDone + ' / ' + hotsTotal;
+
+  if(hotsDone >= hotsTotal){
+    hintEl.textContent = '已察 ' + hotsDone + ' / ' + hotsTotal + '　·　看尽了';
+    skipBtn.textContent = '既已看清';
+  }
+}
+function finishInspect(){
+  var sc = SCENES[S.si];
+  hotsEl.innerHTML = '';
+  skipBtn.classList.add('hidden');
+  showChoices(sc);
+}
+
+/* ================= 抉择 ================= */
+function showChoices(sc){
+  S.phase = 'choices';
+  Q = []; afterQ = null; stopType();
+  setWho('抉择');
+  lineEl.textContent = '此时，你要——';
+  hintEl.textContent = (sc.hot && sc.hot.length) ? '明 ' + S.ming + ' · 惑 ' + S.huo : '';
+  skipBtn.classList.add('hidden');
+  choicesEl.innerHTML = '';
+  choicesEl.className = 'choices' + (sc.choices.length <= 2 ? ' one' : '');
+
+  sc.choices.forEach(function(c){
+    var ok = reqOk(c.req);
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.disabled = !ok;
+    var html = '<span class="ct">' + c.t + '</span>';
+    if(c.sub) html += '<span class="cs">' + c.sub + '</span>';
+    if(!ok && c.reqText) html += '<span class="cs lock">' + c.reqText + '</span>';
+    b.innerHTML = html;
+    b.addEventListener('click', function(){ pick(c); });
+    choicesEl.appendChild(b);
+  });
+}
+function reqOk(req){
+  if(!req) return true;
+  if(req.ming != null && S.ming < req.ming){
+    if(!(req.alt && S.flags[req.alt])) return false;
+  }
+  if(req.huo != null && S.huo > req.huo) return false;
+  if(req.flag && !S.flags[req.flag]) return false;
+  return true;
+}
+function pick(c){
+  if(c._used) return;
+  c._used = true;
+  if(c.m) S.ming += c.m;
+  if(c.h) S.huo += c.h;
+  if(c.flag) S.flags[c.flag] = true;
+  updateHud();
+  sfx('pick');
+
+  choicesEl.innerHTML = '';
+  S.phase = 'lines';
+  var go = function(){
+    if(c.end){ showEnding(c.end); return; }
+    if(c.next != null){ enterScene(c.next); return; }
+    enterScene(S.si + 1);
+  };
+  if(c.follow && c.follow.length){ play(c.follow, go); }
+  else { go(); }
+}
+
+/* ================= 结局 ================= */
+var UNLOCK_KEY = 'lz_huapi_endings_v1';
+function unlocked(){
+  try{ return JSON.parse(localStorage.getItem(UNLOCK_KEY) || '[]'); }catch(e){ return []; }
+}
+function saveUnlock(k){
+  try{
+    var arr = unlocked();
+    if(arr.indexOf(k) < 0){ arr.push(k); localStorage.setItem(UNLOCK_KEY, JSON.stringify(arr)); }
+  }catch(e){}
+}
+function showEnding(key){
+  var e = ENDINGS[key];
+  if(!e) return;
+  S.phase = 'end'; saveUnlock(key);
+  stopType();
+  hotsEl.innerHTML = ''; choicesEl.innerHTML = ''; skipBtn.classList.add('hidden');
+  $('#esbg').style.backgroundImage = 'url("' + e.img + '")';
+  $('#esRank').textContent = e.rank;
+  $('#esName').textContent = e.name;
+  $('#esLines').innerHTML = e.lines.map(function(p){ return '<p>' + p + '</p>'; }).join('');
+  $('#esStat').textContent = '明 ' + S.ming + '　·　惑 ' + S.huo + '　·　疑点 ' + S.clues.length + '　·　结局 ' + (unlocked().length) + ' / 5';
+  var es = $('#endscreen');
+  es.classList.add('on');
+  es.scrollTop = 0;
+  sfx('end');
+}
+
+/* ================= 弹层 ================= */
+function openModal(title, sub, html){
+  $('#mtitle').textContent = title;
+  $('#msub').textContent = sub || '';
+  $('#mbody').innerHTML = html;
+  $('#modal').classList.add('on');
+}
+function closeModal(){ $('#modal').classList.remove('on'); }
+
+function showClues(){
+  if(!S.clues.length){
+    openModal('疑点录', '所见皆记，所见未必真', '<div class="mempty">你还没有看清什么。<br>每一折，朱印处皆可细看——看清了，才有话说。</div>');
+    return;
+  }
+  var html = S.clues.map(function(c, i){
+    return '<div class="clue"><span class="cn">' + chineseNum(i + 1) + '</span>' +
+      '<div class="cc"><b>' + c.name + '</b><p>' + c.d + '</p></div>' +
+      '<span class="cm">明 +' + c.m + '</span></div>';
+  }).join('');
+  openModal('疑点录', '共 ' + S.clues.length + ' 条 · 所见未必为真', html);
+}
+
+function showBook(){
+  var un = unlocked();
+  var html = '<div class="ebook">' + END_ORDER.map(function(k){
+    var e = ENDINGS[k], has = un.indexOf(k) >= 0;
+    if(has){
+      return '<div class="ecard"><div class="en">' + e.name + '</div><div class="er">' + e.rank + '</div>' +
+        '<div class="ed">' + e.lines[e.lines.length - 1].slice(0, 46) + '…</div></div>';
+    }
+    return '<div class="ecard lock"><div class="en">未 开</div><div class="er">—</div>' +
+      '<div class="ed">' + (e.hint || '这一种下场，你还没有走到。') + '</div></div>';
+  }).join('') + '</div>';
+  openModal('结局册', '已收 ' + un.length + ' / 5', html);
+}
+
+function showHow(){
+  openModal('玩法', '细察破绽 · 慎做抉择',
+    '<div class="howto">' +
+    '<p><b>一、察。</b>每一折画面里都有朱印 <span class="k">察</span>。点它，就能凑近看一处细节；看清一处，得一分明。</p>' +
+    '<p><b>二、明。</b>「明」是你看见的东西。有些话，只有明够了才说得出口——不够，就只能顺着对方往下走。</p>' +
+    '<p><b>三、惑。</b>「惑」是你自己骗自己的次数。越是回避、越是顺着，惑越重；它不挡路，只是让你在最后关头看不清。</p>' +
+    '<p><b>四、择。</b>每一折末尾都要做一个决定。五折之后，你带着一身的明与惑，与它对面。</p>' +
+    '<p>五种下场。看得越清，路越窄，也越活。</p>' +
+    '</div>');
+}
+
+/* ================= 重开 ================= */
+function startGame(){
+  S = { ming:0, huo:0, clues:[], flags:{}, si:-1, phase:'cover' };
+  SCENES.forEach(function(sc){ sc.choices.forEach(function(c){ c._used = false; }); });
+  $('#endscreen').classList.remove('on');
+  $('#cover').classList.add('gone');
+  $('#hud').classList.remove('hide');
+  updateHud();
+  setTimeout(function(){ enterScene(0); }, 260);
+}
+
+/* ================= 交互绑定 ================= */
+document.querySelector('.panel').addEventListener('click', function(ev){
+  if(ev.target.closest('button')) return;
+  if($('#modal').classList.contains('on')) return;
+  if(S.phase === 'lines') advance();
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape'){ closeModal(); return; }
+  if(ev.key === ' ' || ev.key === 'Enter'){
+    ev.preventDefault();
+    if($('#modal').classList.contains('on')) return;
+    if(S.phase === 'lines') advance();
+  }
+});
+skipBtn.addEventListener('click', function(){
+  if(S.phase === 'inspect'){ finishInspect(); }
+});
+$('#btnClues').addEventListener('click', showClues);
+$('#btnEnds').addEventListener('click', showBook);
+$('#btnBook').addEventListener('click', showBook);
+$('#btnBook2').addEventListener('click', showBook);
+$('#btnHow').addEventListener('click', showHow);
+$('#mclose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', function(ev){ if(ev.target === this) closeModal(); });
+$('#btnStart').addEventListener('click', startGame);
+$('#btnAgain').addEventListener('click', startGame);
+$('#btnSound').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.textContent = '音 · ' + (soundOn ? '开' : '关');
+  if(soundOn) tone(660, .12, 'sine', .04);
+});
+
+/* ================= 启动 ================= */
+$('#cbg').style.backgroundImage = 'url("' + IMG.s6 + '")';
+setBg(IMG.s6, false);
+$('#hud').classList.add('hide');
+fitCanvas();
+updateHud();
+Object.keys(IMG).forEach(function(k){ var i = new Image(); i.src = IMG[k]; });
+window.addEventListener('load', fitCanvas);
+setTimeout(fitCanvas, 400);
+</script>
+</body>
+</html>
