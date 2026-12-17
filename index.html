@@ -57,14 +57,34 @@ button:disabled{cursor:default}
   background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 2px),
                    repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px)}
 
-/* 立绘 */
-.fig{position:absolute;left:57%;bottom:8%;height:74%;transform:translateX(-50%);
-  opacity:0;transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none;z-index:2}
+/* 立绘（可走近：--fs 缩放、--fy 脚位、--fh 基准身高） */
+.fig{position:absolute;left:var(--fx,57%);bottom:var(--fy,8%);height:var(--fh,74%);
+  transform:translateX(-50%) scale(var(--fs,1));transform-origin:50% 100%;
+  opacity:0;transition:opacity 1.4s ease,
+    transform 1.6s cubic-bezier(.3,.72,.24,1), bottom 1.6s cubic-bezier(.3,.72,.24,1);
+  pointer-events:none;z-index:2;will-change:transform}
 .fig img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
 .fig::after{content:"";position:absolute;left:50%;bottom:-4px;width:66%;height:16px;transform:translateX(-50%);
   background:radial-gradient(closest-side,rgba(20,10,6,.5),rgba(20,10,6,0) 78%);filter:blur(2px);pointer-events:none}
-.fig.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.fig:not(.on){transform:translateX(-50%) translateY(10px)}
+.fig.on{opacity:1}
+
+/* ============ 氛围层 ============ */
+.fxwrap{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fog{position:absolute;left:-28%;right:-28%;bottom:-12%;height:72%;
+  background:radial-gradient(58% 48% at 50% 58%,rgba(238,229,206,.55),rgba(238,229,206,0) 72%);
+  filter:blur(24px);opacity:var(--fog,.5);animation:fogA 47s ease-in-out infinite alternate}
+.fog.f2{top:6%;bottom:auto;height:54%;left:-34%;right:-34%;
+  background:radial-gradient(52% 46% at 38% 52%,rgba(210,204,188,.5),rgba(210,204,188,0) 70%);
+  filter:blur(32px);animation:fogB 63s ease-in-out infinite alternate}
+@keyframes fogA{from{transform:translate3d(-4%,0,0) scale(1)}to{transform:translate3d(5%,-2%,0) scale(1.1)}}
+@keyframes fogB{from{transform:translate3d(6%,1%,0)}to{transform:translate3d(-5%,-1%,0)}}
+.glow{position:absolute;left:var(--gx,22%);top:var(--gy,50%);width:var(--gr,40%);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(var(--gc,255,196,130),var(--ga,.45)),rgba(var(--gc,255,196,130),0) 68%);
+  filter:blur(16px);mix-blend-mode:screen;animation:flicker 5.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.7}11%{opacity:.92}24%{opacity:.6}38%{opacity:.98}52%{opacity:.68}
+  66%{opacity:.88}79%{opacity:.63}91%{opacity:.83}}
+.dust{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen}
 
 /* ============ 热点 ============ */
 .hots{position:absolute;inset:0;z-index:8;pointer-events:none}
@@ -118,6 +138,23 @@ button:disabled{cursor:default}
   transition:.2s ease;backdrop-filter:blur(2px)}
 .ibtn:hover{background:rgba(120,30,24,.7);border-color:rgba(226,180,120,.8);color:#fff3dc}
 .ibtn em{font-style:normal;color:var(--gold);margin-left:3px}
+.audiowrap{position:relative;pointer-events:auto}
+.audiopanel{position:absolute;right:0;top:calc(100% + 9px);width:196px;
+  padding:11px 13px 10px;background:rgba(16,11,9,.95);border:1px solid rgba(199,160,90,.45);
+  box-shadow:0 14px 34px rgba(0,0,0,.62);opacity:0;transform:translateY(-5px);
+  pointer-events:none;transition:.22s ease;z-index:40}
+.audiopanel.on{opacity:1;transform:none;pointer-events:auto}
+.arow{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.14em;color:#e8d8b8;margin:5px 0}
+.arow .alab{flex:0 0 13px;color:var(--gold)}
+.arow b{font-weight:400;font-size:10.5px;min-width:22px;text-align:right;color:rgba(240,225,200,.55)}
+.anote{margin-top:7px;padding-top:6px;border-top:1px solid rgba(199,160,90,.2);
+  font-size:10px;letter-spacing:.06em;color:rgba(240,226,200,.42);line-height:1.65}
+.audiopanel input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:16px;background:transparent;cursor:pointer}
+.audiopanel input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(240,225,200,.32)}
+.audiopanel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;
+  margin-top:-4px;border-radius:50%;background:#e2bb7c;box-shadow:0 0 8px rgba(220,170,110,.85)}
+.audiopanel input[type=range]::-moz-range-track{height:2px;background:rgba(240,225,200,.32)}
+.audiopanel input[type=range]::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#e2bb7c}
 
 /* ============ 底栏 ============ */
 .panel{position:relative;z-index:25;flex:0 0 auto;max-height:48vh;overflow:auto;
@@ -316,6 +353,15 @@ button:disabled{cursor:default}
 .ecard .en{font-size:17px;letter-spacing:.28em;color:#2a2019}
 .ecard .er{margin-top:6px;font-size:11px;letter-spacing:.2em;color:#8a6a2c}
 .ecard .ed{margin-top:8px;font-size:11.5px;line-height:1.8;color:#6b5540}
+.vlist .vrow{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px dashed rgba(110,31,27,.22)}
+.vlist .vn{flex:0 0 26px;height:26px;display:grid;place-items:center;font-size:11px;color:#f3e6cd;background:rgba(110,31,27,.35)}
+.vlist .vrow.on .vn{background:rgba(110,31,27,.85)}
+.vlist .vt{flex:1;min-width:0}
+.vlist .vt b{display:block;font-size:15.5px;letter-spacing:.2em;color:#2a2019;font-weight:600}
+.vlist .vt p{margin:3px 0 0;font-size:11.5px;letter-spacing:.06em;color:#6b5540;line-height:1.7}
+.vlist .vs{flex:0 0 auto;font-size:10.5px;letter-spacing:.14em;color:#8a6a2c;
+  border:1px solid rgba(138,106,44,.4);padding:2px 7px}
+.vlist .vrow.on .vs{color:#fbeed4;background:#8f2b24;border-color:transparent}
 .howto p{font-size:13.5px;line-height:2.05;margin:0 0 10px;color:#43342a;letter-spacing:.03em}
 .howto p b{color:var(--red);font-weight:600}
 .howto .k{display:inline-block;border:1px solid rgba(163,50,42,.6);color:#a3322a;
@@ -359,9 +405,15 @@ button:disabled{cursor:default}
     <div class="canvas" id="canvas">
       <div class="bgl" id="bgA"></div>
       <div class="bgl" id="bgB"></div>
+      <div class="fxwrap" id="fx">
+        <div class="fog f2"></div>
+        <div class="glow" id="glow"></div>
+        <div class="fog"></div>
+      </div>
       <div class="fig" id="fig"><img id="figimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
       <div class="veil"></div>
       <div class="grain"></div>
+      <canvas class="dust" id="dust"></canvas>
       <div class="hots" id="hots"></div>
       <div class="cnr tl"></div><div class="cnr tr"></div><div class="cnr bl"></div><div class="cnr br"></div>
     </div>
@@ -379,7 +431,14 @@ button:disabled{cursor:default}
       <button class="ibtn" id="btnClues">疑点录<em id="clueNum">0</em></button>
       <button class="ibtn" id="btnRules">规矩</button>
       <button class="ibtn" id="btnEnds">结局</button>
-      <button class="ibtn" id="btnSound">音 · 开</button>
+      <div class="audiowrap">
+        <button class="ibtn" id="btnSound">声</button>
+        <div class="audiopanel" id="audiopanel">
+          <div class="arow"><span class="alab">乐</span><input id="vMusic" type="range" min="0" max="100" value="46"><b id="vMusicN">46</b></div>
+          <div class="arow"><span class="alab">效</span><input id="vSfx" type="range" min="0" max="100" value="65"><b id="vSfxN">65</b></div>
+          <div class="anote">《夜行》· 古琴、箫、远钟<br>无字，循环</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -422,8 +481,9 @@ button:disabled{cursor:default}
         <button class="ghostbtn" id="btnHow">玩法</button>
         <button class="ghostbtn" id="btnRulesC">规矩</button>
         <button class="ghostbtn" id="btnBook">结局册</button>
+        <button class="ghostbtn" id="btnVols">卷册</button>
       </div>
-      <div class="cv-foot">五折 · 五条规矩 · 五种下场</div>
+      <div class="cv-foot">鬼卷 · 其一　五折 · 五条规矩 · 五种下场</div>
     </div>
   </div>
 
@@ -485,7 +545,9 @@ var IMG = {
 /* ================= 剧情 ================= */
 var SCENES = [
 {
-  no:'第一折', name:'夜行', bg:IMG.s1, fig:IMG.girl,
+  no:'第一折', name:'夜行', bg:IMG.s1,
+  fig:{src:IMG.girl, x:49, h:21, steps:[{s:0.78,y:38},{s:1.02,y:32},{s:1.4,y:26},{s:2.1,y:17},{s:3.1,y:12},{s:4.0,y:9}]},
+  fx:{fog:.8, dust:18, glow:{x:21,y:25,r:32,c:'255,198,128',a:.5}},
   enter:[
     {w:'旁白', s:'天还没亮。你收完邻村的租账，一个人走回城。露水重，雾从田埂上漫过来，把路啃得只剩一线。'},
     {w:'旁白', s:'城楼还压在远处，檐角挑着一盏没熄的灯。就在灯影和雾之间，立着一个人。'},
@@ -495,10 +557,10 @@ var SCENES = [
     {w:'旁白', s:'三更天里的话，要慢些听。你不急着答——先看。'}
   ],
   hot:[
-    {x:56.5,y:28,name:'鬓边',m:3,clue:'纸的接缝',d:'鬓边那一线格外齐整，齐得像纸的接缝。你想起庙会上剪的纸人。'},
-    {x:56.5,y:50,name:'青布包袱',m:2,clue:'七道死结',d:'包袱轻得不像话。捆绳却打了七道死结，绳头压在里头——不是怕散，是怕人打开。'},
-    {x:56.5,y:89,name:'绣鞋',m:3,clue:'干泥的绣鞋',d:'绣鞋湿透了。可鞋底的泥是干的——干得发白，像从来没有踩过土。'},
-    {x:42,y:84,name:'雾里的脚印',m:2,clue:'半途的脚印',d:'雾里有一串脚印，只到路当中就断了。像是走到这里，脚就不必再落地。'}
+    {x:52,y:15.5,name:'鬓边',m:3,clue:'纸的接缝',d:'鬓边那一线格外齐整，齐得像纸的接缝。你想起庙会上剪的纸人。'},
+    {x:46,y:33,name:'青布包袱',m:2,clue:'七道死结',d:'包袱轻得不像话。捆绳却打了七道死结，绳头压在里头——不是怕散，是怕人打开。'},
+    {x:44.5,y:85,name:'裙下',m:3,clue:'看不见的鞋',d:'露水这么重，路这么烂。她的裙裾却白得发亮，下摆平得像才裁开的新纸。你盯着看了半晌才明白——那底下，没有鞋。'},
+    {x:26,y:89,name:'雾里的脚印',m:2,clue:'半途的脚印',d:'泥地上是有一串脚印的，可它只到这女子脚前就断了。像是走到这里，脚突然就不必再落地。'}
   ],
   choices:[
     {t:'「夜深露重，姑娘先随我回府罢。」', sub:'她跟在半步之外，鞋底很轻。', fail:{why:'你破了第一条规矩', text:'你没问她的名字，也没问她从哪里来，就先应了「回府」。\n她跟在你半步之外，鞋底轻得像从没有落过地。\n雾里的话，应得太快，也算答应了。\n第二日清早，府里人在后院的井中找到了你。你还睁着眼，鬓边多了一朵将谢的白花。'}},
@@ -507,11 +569,12 @@ var SCENES = [
       {w:'旁白', s:'城南东街第三家是当铺。两棵槐，长在城隍庙前。'},
       {w:'旁白', s:'你把这笔记在心里，没有说破。她望着你，眼里什么都没有。'}
     ]},
-    {t:'「此处距城南三十里。姑娘一双绣鞋，走不到这里。」', sub:'把话说破，看她怎么接。', req:{ming:7}, reqText:'（明不足七——你还没有把话说破的底气）', end:'escape'}
+    {t:'「此处距城南三十里。姑娘裙不沾泥，裙下也不见鞋——走不到这里。」', sub:'把话说破，看她怎么接。', req:{ming:7}, reqText:'（明不足七——你还没有把话说破的底气）', end:'escape'}
   ]
 },
 {
   no:'第二折', name:'藏娇', bg:IMG.s2, fig:null,
+  fx:{fog:.34, dust:12, glow:{x:52,y:56,r:42,c:'255,178,110',a:.5}},
   enter:[
     {w:'旁白', s:'你还是把她带回了府。西厢原是你读书的地方，如今多了一盏灯、一架妆奁，和一股说不上来的味道——像新糊的窗纸，又像雨后的坟土。'},
     {w:'陈氏', s:'「这女子来历不明。府里人多口杂，不如先送她去城外尼庵。」你应了声「明日便办」。明日复明日。'},
@@ -538,6 +601,7 @@ var SCENES = [
 },
 {
   no:'第三折', name:'街口', bg:IMG.s3, fig:null,
+  fx:{fog:.5, dust:20, glow:{x:74,y:78,r:34,c:'255,200,132',a:.42}},
   enter:[
     {w:'旁白', s:'次日午后，你上街买纸。日头还挂在檐上，街口却凉，凉得像井底。'},
     {w:'旁白', s:'卦摊后坐着个老道，灰褐旧袍，须发花白。他没看你，先开口：「郎君身上，有股纸灰气。」'},
@@ -563,6 +627,7 @@ var SCENES = [
 },
 {
   no:'第四折', name:'窥窗', bg:IMG.s4, fig:null,
+  fx:{fog:.34, dust:10, glow:{x:20,y:50,r:34,c:'150,225,172',a:.4}},
   enter:[
     {w:'旁白', s:'三更。你没睡着。'},
     {w:'旁白', s:'你提着灯，绕到西厢后窗。窗纸旧了，被风搡得一鼓一瘪。'},
@@ -589,6 +654,7 @@ var SCENES = [
 },
 {
   no:'第五折', name:'破门', bg:IMG.s5, fig:null,
+  fx:{fog:.5, dust:26, glow:{x:50,y:62,r:30,c:'224,120,100',a:.28}},
   enter:[
     {w:'旁白', s:'门自己开了。风把屋里那盏绿烛吹灭。'},
     {w:'旁白', s:'黑暗里，有什么东西直起身子——很高。肩胛像两把撑开的伞骨。'},
@@ -668,6 +734,36 @@ var ENDINGS = {
 
 var END_ORDER = ['shadow','escape','ash','heart','painted'];
 
+/* ================= 卷宗 =================
+   新增一卷：写好 scenes / endings / order，在此登记，
+   再在 VOLUMES 里把对应一项 ready 改为 true（封面「卷册」即会出现）。
+   各卷共用同一套「夜行规矩」与「误判」机制。
+*/
+var STORY_REG = {
+  huapi:{
+    id:'huapi', title:'畫 皮', vol:'聊斋夜行 · 鬼卷',
+    sub:'你是书生王生。细察破绽，慎做抉择。',
+    scenes:SCENES, endings:ENDINGS, order:END_ORDER,
+    unlockKey:'lz_huapi_endings_v1',
+    cover:IMG.s6
+  }
+};
+var VOLUMES = [
+  { id:'huapi', name:'画皮', no:'一', note:'书生王生 · 五折', ready:true },
+  { id:'niexiaoqian', name:'聂小倩', no:'二', note:'兰若寺 · 待续', ready:false },
+  { id:'shibian', name:'尸变', no:'三', note:'客店 · 待续', ready:false },
+  { id:'laoshan', name:'崂山道士', no:'四', note:'穿墙 · 待续', ready:false },
+  { id:'yingning', name:'婴宁', no:'五', note:'狐女 · 待续', ready:false },
+  { id:'cuzhi', name:'促织', no:'六', note:'促织 · 待续', ready:false }
+];
+var CUR = STORY_REG.huapi;
+function loadStory(id){
+  var s = STORY_REG[id];
+  if(!s || !s.scenes) return false;
+  CUR = s; SCENES = s.scenes; ENDINGS = s.endings; END_ORDER = s.order;
+  return true;
+}
+
 /* ================= 状态 ================= */
 var S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
 var Q = [], afterQ = null, isTyping = false, typeTimer = null, pendingText = '', pendingDone = null;
@@ -677,16 +773,51 @@ var $ = function(s){ return document.querySelector(s); };
 var view = $('#view'), canvas = $('#canvas'), hotsEl = $('#hots');
 var lineEl = $('#line'), whoEl = $('#who'), choicesEl = $('#choices'), hintEl = $('#hint'), skipBtn = $('#btnSkip');
 
-/* ================= 音效 ================= */
-var AC = null, soundOn = true;
+/* ================= 声音 ================= */
+var AC = null;
+var VOL_KEY = 'lz_audio_v1';
+var volMusic = 0.46, volSfx = 0.65;
+try{
+  var sv = JSON.parse(localStorage.getItem(VOL_KEY) || 'null');
+  if(sv){ volMusic = sv.m == null ? volMusic : sv.m; volSfx = sv.s == null ? volSfx : sv.s; }
+}catch(e){}
+
+var MUSIC = new Audio();
+MUSIC.src = 'assets/music.m4a';
+MUSIC.loop = true;
+MUSIC.preload = 'auto';
+
+function saveVol(){
+  try{ localStorage.setItem(VOL_KEY, JSON.stringify({ m:volMusic, s:volSfx })); }catch(e){}
+}
+function fadeMusic(target, ms){
+  var from = MUSIC.volume, t0 = performance.now();
+  clearInterval(MUSIC._fade);
+  MUSIC._fade = setInterval(function(){
+    var k = Math.min(1, (performance.now() - t0) / ms);
+    try{ MUSIC.volume = Math.max(0, Math.min(1, from + (target - from) * k)); }catch(e){}
+    if(k >= 1) clearInterval(MUSIC._fade);
+  }, 60);
+}
+function playMusic(){
+  if(volMusic <= 0) return;
+  if(!MUSIC.paused) return;
+  try{ MUSIC.volume = 0; }catch(e){}
+  var p = MUSIC.play();
+  if(p && p.catch) p.catch(function(){});
+  fadeMusic(volMusic, 2400);
+}
+function stopMusic(){ try{ MUSIC.pause(); }catch(e){} }
+
 function tone(freq, dur, type, vol){
-  if(!soundOn) return;
+  if(volSfx <= 0) return;
   try{
     if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
     var o = AC.createOscillator(), g = AC.createGain();
     o.type = type || 'sine'; o.frequency.value = freq;
+    var peak = (vol || 0.05) * volSfx * 1.55;
     g.gain.setValueAtTime(0, AC.currentTime);
-    g.gain.linearRampToValueAtTime(vol || 0.05, AC.currentTime + 0.012);
+    g.gain.linearRampToValueAtTime(peak, AC.currentTime + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
     o.connect(g); g.connect(AC.destination);
     o.start(); o.stop(AC.currentTime + dur + 0.02);
@@ -708,6 +839,7 @@ function fitCanvas(){
   if(h > vh - pad * 2){ h = vh - pad * 2; w = h * 16 / 9; }
   canvas.style.width = Math.round(w) + 'px';
   canvas.style.height = Math.round(h) + 'px';
+  if(dustCtx) sizeDust();
 }
 window.addEventListener('resize', fitCanvas);
 if(window.ResizeObserver){ new ResizeObserver(fitCanvas).observe(view); }
@@ -724,10 +856,87 @@ function setBg(url, animate){
   show.classList.add('on'); hide.classList.remove('on');
   bgTop = !bgTop;
 }
-function setFig(url){
+function setFig(cfg){
   var f = $('#fig'), im = $('#figimg');
-  if(!url){ f.classList.remove('on'); return; }
-  im.src = url; setTimeout(function(){ f.classList.add('on'); }, 60);
+  if(!cfg || !cfg.src){ f.classList.remove('on'); return; }
+  f.style.setProperty('--fx', (cfg.x == null ? 57 : cfg.x) + '%');
+  f.style.setProperty('--fh', (cfg.h == null ? 74 : cfg.h) + '%');
+  var st = (cfg.steps && cfg.steps[0]) || { s:1, y:8 };
+  f.style.setProperty('--fs', st.s);
+  f.style.setProperty('--fy', st.y + '%');
+  if(im.getAttribute('src') !== cfg.src) im.src = cfg.src;
+  setTimeout(function(){ f.classList.add('on'); }, 60);
+}
+function figStep(i){
+  var cfg = SCENES[S.si] && SCENES[S.si].fig;
+  if(!cfg || !cfg.steps) return;
+  var st = cfg.steps[Math.min(i, cfg.steps.length - 1)];
+  var f = $('#fig');
+  f.style.setProperty('--fs', st.s);
+  f.style.setProperty('--fy', st.y + '%');
+}
+
+/* ================= 氛围 ================= */
+var dustParts = [], dustCtx = null, dustLast = 0;
+function sizeDust(){
+  var cv = $('#dust');
+  if(!dustCtx) return;
+  var r = canvas.getBoundingClientRect();
+  cv.width = Math.max(2, Math.round(r.width));
+  cv.height = Math.max(2, Math.round(r.height));
+}
+function newPart(rand){
+  return { x: Math.random(), y: rand ? Math.random() : 1.06,
+    r: 0.5 + Math.random() * 1.5, sp: 0.00002 + Math.random() * 0.00006,
+    dr: (Math.random() - 0.5) * 0.00003, ph: Math.random() * 6.283,
+    al: 0.16 + Math.random() * 0.4 };
+}
+function initDust(n){
+  var cv = $('#dust');
+  if(!cv || !cv.getContext) return;
+  if(!dustCtx) dustCtx = cv.getContext('2d');
+  sizeDust();
+  dustParts = [];
+  for(var i = 0; i < n; i++) dustParts.push(newPart(true));
+}
+function tickDust(ts){
+  requestAnimationFrame(tickDust);
+  if(!dustCtx) return;
+  var cv = $('#dust'), w = cv.width, h = cv.height;
+  if(!w || !h) return;
+  var dt = dustLast ? Math.min(70, ts - dustLast) : 16;
+  dustLast = ts;
+  dustCtx.clearRect(0, 0, w, h);
+  for(var i = 0; i < dustParts.length; i++){
+    var p = dustParts[i];
+    p.y -= p.sp * dt;
+    p.x += p.dr * dt;
+    if(p.y < -0.06 || p.x < -0.06 || p.x > 1.06){ dustParts[i] = newPart(false); continue; }
+    var a = p.al * (0.5 + 0.5 * Math.sin(ts / 1100 + p.ph));
+    dustCtx.beginPath();
+    dustCtx.arc(p.x * w, p.y * h, p.r, 0, 6.283);
+    dustCtx.fillStyle = 'rgba(255,236,200,' + a.toFixed(3) + ')';
+    dustCtx.fill();
+  }
+}
+requestAnimationFrame(tickDust);
+
+function applyFx(sc){
+  var fx = (sc && sc.fx) || {};
+  var wrap = $('#fx');
+  if(wrap) wrap.style.setProperty('--fog', fx.fog == null ? 0.45 : fx.fog);
+  var g = fx.glow, gl = $('#glow');
+  if(gl){
+    if(g){
+      gl.style.display = 'block';
+      gl.style.setProperty('--gx', g.x + '%');
+      gl.style.setProperty('--gy', g.y + '%');
+      gl.style.setProperty('--gr', (g.r || 40) + '%');
+      gl.style.setProperty('--gc', g.c || '255,196,130');
+      gl.style.setProperty('--ga', g.a == null ? 0.45 : g.a);
+    } else gl.style.display = 'none';
+  }
+  initDust(fx.dust || 0);
 }
 
 /* ================= HUD ================= */
@@ -793,6 +1002,8 @@ function stepQueue(){
   setWho(it.w || '旁白');
   typeText(it.s, null);
   hintEl.textContent = '单击继续';
+  var sc = SCENES[S.si];
+  if(sc && sc.fig){ figStep(S.figN || 0); S.figN = (S.figN || 0) + 1; }
 }
 function setWho(w){
   whoEl.textContent = w;
@@ -819,6 +1030,8 @@ function enterScene(i){
   hintEl.textContent = '';
   setBg(sc.bg, true);
   setFig(sc.fig);
+  applyFx(sc);
+  S.figN = 0;
   setHudScene(sc.no, sc.name, chineseNum(i + 1) + ' / 五');
   updateHud();
 
@@ -980,12 +1193,12 @@ function retryScene(){
 /* ================= 结局 ================= */
 var UNLOCK_KEY = 'lz_huapi_endings_v1';
 function unlocked(){
-  try{ return JSON.parse(localStorage.getItem(UNLOCK_KEY) || '[]'); }catch(e){ return []; }
+  try{ return JSON.parse(localStorage.getItem(CUR.unlockKey || UNLOCK_KEY) || '[]'); }catch(e){ return []; }
 }
 function saveUnlock(k){
   try{
     var arr = unlocked();
-    if(arr.indexOf(k) < 0){ arr.push(k); localStorage.setItem(UNLOCK_KEY, JSON.stringify(arr)); }
+    if(arr.indexOf(k) < 0){ arr.push(k); localStorage.setItem(CUR.unlockKey || UNLOCK_KEY, JSON.stringify(arr)); }
   }catch(e){}
 }
 function showEnding(key){
@@ -1067,6 +1280,17 @@ function showBook(){
   openModal('结局册', '已收 ' + un.length + ' / 5', html);
 }
 
+function showVolumes(){
+  var html = '<div class="vlist">' + VOLUMES.map(function(v){
+    return '<div class="vrow' + (v.ready ? ' on' : '') + '">' +
+      '<span class="vn">' + v.no + '</span>' +
+      '<div class="vt"><b>' + v.name + '</b><p>' + v.note + '</p></div>' +
+      '<span class="vs">' + (v.ready ? '在读' : '待续') + '</span></div>';
+  }).join('') + '</div>' +
+  '<div class="rnote">每一卷都是「夜行」路上的一夜：先看，再选；看错一处，便没有下一折。<br>后面几卷写成一卷，就接在下一格。</div>';
+  openModal('卷 册', '鬼卷 · 其一 已开　其余待续', html);
+}
+
 function showHow(){
   openModal('玩法', '细察破绽 · 慎做抉择',
     '<div class="howto">' +
@@ -1074,6 +1298,7 @@ function showHow(){
     '<p><b>二、明。</b>「明」是你看见的东西。有些话，只有明够了才说得出口——不够，就只能顺着对方往下走。</p>' +
     '<p><b>三、规。</b>这一夜有五条规矩（顶栏 <span class="k">规矩</span> 随时可查）。<b>答错一处，就走不下去了</b>：不是扣分，是这一局到此为止。</p>' +
     '<p><b>四、择。</b>每折末尾一择。错了可退回此折重看，但这一夜里会记下一次「误判」；<b>一次也没错过的人，才看得见最后那一种下场</b>。</p>' +
+    '<p><b>五、声。</b>右上角 <span class="k">声</span> 分开调「乐」「效」两路音量，配乐是《夜行》，古琴与箫，无字循环。</p>' +
     '<p>五种下场。看得越清，路越窄，也越活。</p>' +
     '</div>');
 }
@@ -1081,6 +1306,7 @@ function showHow(){
 /* ================= 重开 ================= */
 var rulesSeen = false;
 function startGame(){
+  playMusic();
   S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
   SCENES.forEach(function(sc){ sc.choices.forEach(function(c){ c._used = false; }); });
   $('#endscreen').classList.remove('on');
@@ -1121,14 +1347,42 @@ $('#btnRestart').addEventListener('click', startGame);
 $('#btnBook').addEventListener('click', showBook);
 $('#btnBook2').addEventListener('click', showBook);
 $('#btnHow').addEventListener('click', showHow);
+$('#btnVols').addEventListener('click', showVolumes);
 $('#mclose').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', function(ev){ if(ev.target === this) closeModal(); });
 $('#btnStart').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
-$('#btnSound').addEventListener('click', function(){
-  soundOn = !soundOn;
-  this.textContent = '音 · ' + (soundOn ? '开' : '关');
-  if(soundOn) tone(660, .12, 'sine', .04);
+
+/* 声音面板 */
+var ap = $('#audiopanel');
+$('#vMusic').value = Math.round(volMusic * 100);
+$('#vMusicN').textContent = Math.round(volMusic * 100);
+$('#vSfx').value = Math.round(volSfx * 100);
+$('#vSfxN').textContent = Math.round(volSfx * 100);
+$('#btnSound').addEventListener('click', function(ev){
+  ev.stopPropagation();
+  ap.classList.toggle('on');
+  tone(700, .1, 'sine', .03);
+});
+document.addEventListener('click', function(ev){
+  if(ap.classList.contains('on') && !ev.target.closest('.audiowrap')) ap.classList.remove('on');
+});
+$('#vMusic').addEventListener('input', function(){
+  volMusic = this.value / 100;
+  $('#vMusicN').textContent = this.value;
+  saveVol();
+  if(volMusic > 0){ if(MUSIC.paused) playMusic(); else MUSIC.volume = volMusic; }
+  else stopMusic();
+});
+$('#vSfx').addEventListener('input', function(){
+  volSfx = this.value / 100;
+  $('#vSfxN').textContent = this.value;
+  saveVol();
+  tone(600, .08, 'sine', .03);
+});
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) stopMusic();
+  else if(S.phase !== 'cover') playMusic();
 });
 
 /* ================= 启动 ================= */
