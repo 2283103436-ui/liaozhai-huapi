@@ -236,7 +236,7 @@ button:disabled{cursor:default}
 .cv-series{font-size:clamp(11px,1.05vw,13px);letter-spacing:.66em;color:rgba(199,160,90,.92);padding-left:.1em}
 .cv-titlerow{display:flex;align-items:flex-end;gap:clamp(18px,2.6vw,38px);
   margin:clamp(8px,2.2vh,24px) 0 clamp(10px,2.2vh,22px)}
-.cv-title{position:relative;font-size:clamp(54px,9.4vw,132px);letter-spacing:.18em;color:#f6e9cf;
+.cv-title{position:relative;white-space:nowrap;font-size:clamp(54px,9.4vw,132px);letter-spacing:.18em;color:#f6e9cf;
   line-height:1.06;text-shadow:0 6px 40px rgba(0,0,0,.85),0 0 90px rgba(163,50,42,.35)}
 .cv-title::after{content:"";position:absolute;left:4px;bottom:-8px;width:74%;height:10px;
   background:radial-gradient(closest-side,rgba(150,36,28,.8),transparent);filter:blur(5px)}
@@ -765,6 +765,9 @@ var STORY_REG = {
   huapi:{
     id:'huapi', title:'畫 皮', vol:'聊斋夜行 · 鬼卷',
     sub:'你是书生王生。细察破绽，慎做抉择。',
+    coverSub:'你是书生王生。细察破绽，慎做抉择。<br>看错一处，便没有下一折。',
+    coverBtn:'入 夜',
+    coverFoot:'鬼卷 · 其一　五折 · 五条规矩 · 五种下场',
     scenes:SCENES, endings:ENDINGS, order:END_ORDER,
     unlockKey:'lz_huapi_endings_v1',
     cover:IMG.s6
@@ -772,6 +775,9 @@ var STORY_REG = {
   niexiaoqian:{
     id:'niexiaoqian', title:'聶 小 倩', vol:'聊斋夜行 · 鬼卷',
     sub:'还是你。画皮之后，赴考路上的一夜——只看，不应。',
+    coverSub:'还是你。画皮之后第三个月，赴金华应考。<br>兰若寺一夜——只可看，不可应。',
+    coverBtn:'入 寺',
+    coverFoot:'鬼卷 · 其二　二折（残卷）· 七处朱印 · 两条死路',
     scenes:SCENES2, endings:ENDINGS2, order:END_ORDER2,
     unlockKey:'lz_nxq_v1',
     cover:IMG.n1
@@ -789,7 +795,7 @@ var VOLUMES = [
 var SCENES2 = [
 {
   no:'卷二 · 一折', name:'兰若', bg:IMG.n1,
-  fig:{src:IMG.nq, x:44, h:21,
+  fig:{src:IMG.nq, x:44, h:21, hidden:true,
     steps:[{x:44,y:34,s:0.50},{x:44,y:34,s:0.50},{x:45.5,y:31,s:0.62},{x:47.5,y:25,s:0.90},{x:49.5,y:11,s:2.60},{x:51,y:7,s:3.20}]},
   figbeats:{0:'out',1:'out',2:'show',5:'out'},
   fx:{fog:.55, dust:16, glow:{x:79,y:46,r:30,c:'255,196,120',a:.5}},
@@ -802,9 +808,9 @@ var SCENES2 = [
     {w:'旁白', s:'你眨了一下眼。院子里只有井，没有人。北廊有一间的窗亮着——你进来时，那间是黑的。'}
   ],
   hot:[
-    {x:43,y:52,m:2,name:'老槐底下',clue:'树下那块干地',d:'月光正照着院子。树有影，井有影，廊柱有影。只有老槐底下干着一圈地：草伏着，是被人站久了压下去的，只是没有半个脚印。'},
-    {x:55,y:72,m:3,name:'石井',clue:'井台的湿',d:'井台上湿着一片水，形状像刚有人坐过。可井沿的灰一点没动——坐下去的那个人，没有重量。'},
-    {x:86,y:55,m:3,name:'北廊那间屋',clue:'不亮的灯',d:'窗上映着一个人影，梳着髻，背对窗坐着。灯就在她身前，可窗纸上一圈光都没有。'}
+    {x:44,y:64,m:2,name:'老槐底下',clue:'树下那块干地',d:'月光正照着院子。树有影，井有影，廊柱有影。只有老槐底下干着一圈地：草伏着，是被人站久了压下去的，只是没有半个脚印。'},
+    {x:59,y:72,m:3,name:'石井',clue:'井台的湿',d:'井台上湿着一片水，形状像刚有人坐过。可井沿的灰一点没动——坐下去的那个人，没有重量。'},
+    {x:86,y:56,m:3,name:'北廊那间屋',clue:'不亮的灯',d:'窗上映着一个人影，梳着髻，背对窗坐着。灯就在她身前，可窗纸上一圈光都没有。'}
   ],
   choices:[
     {t:'叩门问一声：「里面是哪位？」', sub:'先问，总不算失礼。', fail:{why:'你破了第二条规矩', text:'你抬手叩了两下，问了声「里面是哪位」。\n里面的影子没有动，也没有答。\n门开了一线——开的不是你敲的那扇，是你身后的门。\n你回头，廊下没有人，只有一盏灯，端端正正放在你脚边。\n第二日，老仆在井里捞起一具穿你衣裳的尸首，脸泡得发白，眉眼却笑得很舒展。'}},
@@ -1008,7 +1014,8 @@ function setFig(cfg){
   f.style.setProperty('--fy', st.y + '%');
   f.style.clipPath = figClip(cfg, cx, st.s, st.y);
   if(im.getAttribute('src') !== cfg.src) im.src = cfg.src;
-  setTimeout(function(){ f.classList.add('on'); }, 60);
+  if(cfg.hidden){ f.classList.remove('on'); }
+  else setTimeout(function(){ f.classList.add('on'); }, 60);
 }
 function figStep(i){
   var cfg = SCENES[S.si] && SCENES[S.si].fig;
@@ -1477,7 +1484,7 @@ function startGame(){
   $('#hud').classList.remove('hide');
   updateHud();
   setTimeout(function(){
-    if(!rulesSeen){ rulesSeen = true; showRules(function(){ enterScene(0); }); }
+    if(rulesSeen !== CUR.id){ rulesSeen = CUR.id; showRules(function(){ enterScene(0); }); }
     else enterScene(0);
   }, 260);
 }
@@ -1513,12 +1520,33 @@ $('#mclose').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', function(ev){ if(ev.target === this) closeModal(); });
 $('#btnStart').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
+function applyCover(st){
+  if(!st) return;
+  $('#cbg').style.backgroundImage = 'url("' + (st.cover || IMG.s6) + '")';
+  var t = document.querySelector('.cv-title');
+  var sub = document.querySelector('.cv-sub');
+  var b = $('#btnStart');
+  if(t){
+    t.textContent = st.title || '';
+    var n = (st.title || '').replace(/\s/g,'').length;
+    t.style.fontSize = n > 2 ? 'clamp(38px,6.2vw,88px)' : '';
+  }
+  if(sub) sub.innerHTML = st.coverSub || st.sub || '';
+  if(b) b.textContent = st.coverBtn || '入 夜';
+  var ft = document.querySelector('.cv-foot');
+  if(ft && st.coverFoot) ft.textContent = st.coverFoot;
+}
 $('#btnNextVol').addEventListener('click', function(){
   var id = this.dataset.next;
   if(!id) return;
   if(loadStory(id)){
     S = { ming:0, huo:0, err:0, clues:[], flags:{}, si:-1, phase:'cover', snap:null };
-    startGame();
+    closeModal();
+    $('#endscreen').classList.remove('on');
+    $('#failscreen').classList.remove('on');
+    $('#hud').classList.add('hide');
+    applyCover(CUR);
+    $('#cover').classList.remove('gone');
   }
 });
 
